@@ -129,6 +129,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/console/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/console/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/console/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/console/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

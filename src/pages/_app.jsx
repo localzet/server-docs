@@ -80,7 +80,7 @@ const RELATED_PROJECTS = {
         'Localzet Console',
         'PHP command-line application library based on Symfony Console, with an opt-in Laravel command bridge and Unicode-safe terminal interfaces.',
         'https://github.com/localzet/Console',
-        'Stable release 2.3.0 requires PHP 8.4.1+.',
+        'Stable release 2.3.1 requires PHP 8.4.1+.',
         [
             'Build CLI applications with Symfony Console APIs',
             'Register Laravel commands explicitly with an existing application container',

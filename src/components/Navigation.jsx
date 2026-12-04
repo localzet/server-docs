@@ -291,7 +291,18 @@ const projectNavigation = {
             {title: 'Tests and coverage limits', href: '/projects/engine/en/testing'},
         ]},
     ],
-    console: [{title: 'Localzet Console', links: [{title: 'Обзор', href: '/projects/console'}, {title: 'Установка и команды', href: '/projects/console/start'}, {title: 'Laravel bridge и TUI', href: '/projects/console/reference'}]}],
+    console: [
+        {title: 'Localzet Console · Русский', links: [
+            {title: 'Обзор и выпуск', href: '/projects/console'},
+            {title: 'Установка и команды', href: '/projects/console/start'},
+            {title: 'Laravel bridge и TUI API', href: '/projects/console/reference'},
+        ]},
+        {title: 'Localzet Console · English', links: [
+            {title: 'Overview and release', href: '/projects/console/en'},
+            {title: 'Installation and commands', href: '/projects/console/en/start'},
+            {title: 'Laravel bridge and TUI API', href: '/projects/console/en/reference'},
+        ]},
+    ],
     'triangle-console': [
         {title: 'Triangle Console · Русский', links: [
             {title: 'Обзор и релиз', href: '/projects/triangle-console'},
