@@ -1,5 +1,5 @@
 export const pageTitle = 'Triangle Engine 9 documentation'
-export const description = 'Triangle Engine 9.0.0 documentation: PHP application runtime compatible with Localzet Server 7.1 and the Triangle component family.'
+export const description = 'Triangle Engine 9.0.1 documentation: PHP application runtime compatible with Localzet Server 7.1 and the Triangle component family.'
 
 # Triangle Engine
 
@@ -7,7 +7,9 @@ Triangle Engine is the base runtime layer for Triangle Framework applications. I
 
 ## Current version and compatibility
 
-The current published Engine version is **9.0.0**. It targets PHP 8.1+ and Localzet Server 7.1+. The compatible component set is Engine 9, Router 2, Middleware 2, and Server 7.1.
+The current published Engine version is **9.0.1**. It targets PHP 8.1+ and Localzet Server 7.1+. The compatible component set is Engine 9, Router 2, Middleware 2, and Server 7.1.
+
+Version 9.0.1 adds `triangle_env()` for typed environment access. The helper is available without Illuminate and can also avoid a naming collision with Illuminate's `env()` when that package is installed. The release also escapes PHP filenames in the file monitor and declares nullable parameters explicitly for PHP 8.4+.
 
 ~~~sh
 composer require localzet/server:^7.1 triangle/engine:^9.0
