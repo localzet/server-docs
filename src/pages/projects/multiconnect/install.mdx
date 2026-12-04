@@ -1,0 +1,63 @@
+export const pageTitle = 'Установка Triangle MultiConnect'
+export const description = 'Требования, Composer-зависимость и регистрация GatewayServer как процесса.'
+
+# Установка и регистрация процесса
+
+## Требования и пакет
+
+Исходники MultiConnect требуют PHP `^8.1` и `localzet/server ^7.0`. Triangle Engine не является зависимостью пакета. В текущей проверенной ревизии нет подтверждённого тега/релиза; сначала проверьте, какую версию Composer действительно разрешает для вашего проекта.
+
+```sh
+composer require triangle/multiconnect
+composer show triangle/multiconnect localzet/server
+```
+
+## Создайте обработчик
+
+```php
+<?php
+
+use localzet\Server\Connection\ConnectionInterface;
+use Triangle\MultiConnect\GatewayServer;
+
+final class EchoGateway extends GatewayServer
+{
+    protected function onClientMessage(string $id, ConnectionInterface $connection, mixed $message): void
+    {
+        $this->connections()->sendToClient($id, $message);
+    }
+}
+```
+
+Без Triangle запустите Server с этим handler-классом:
+
+```php
+<?php
+
+use localzet\Server;
+
+localzet_start(
+    name: 'echo',
+    listen: 'websocket://127.0.0.1:7272',
+    count: 1,
+    handler: EchoGateway::class,
+);
+
+Server::runAll();
+```
+
+Для Triangle добавьте процесс в `config/process.php` приложения:
+
+```php
+<?php
+
+return [
+    'multiconnect' => [
+        'listen' => 'websocket://127.0.0.1:7272',
+        'count' => 1,
+        'handler' => EchoGateway::class,
+    ],
+];
+```
+
+Это тот же Server handler contract; интеграция не требует Engine API. Пример слушает loopback. Перед внешней публикацией выберите адрес и TLS termination согласно вашей инфраструктуре.

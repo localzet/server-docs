@@ -335,6 +335,36 @@ const projectNavigation = {
             {title: 'Compatibility and tests', href: '/projects/triangle-database/en/compatibility'},
         ]},
     ],
+    multiconnect: [
+        {title: 'Triangle MultiConnect · Русский', links: [
+            {title: 'Обзор и статус исходников', href: '/projects/multiconnect'},
+            {title: 'Установка и регистрация процесса', href: '/projects/multiconnect/install'},
+            {title: 'Использование и API', href: '/projects/multiconnect/usage'},
+            {title: 'Совместимость, безопасность и тесты', href: '/projects/multiconnect/compatibility'},
+        ]},
+        {title: 'Triangle MultiConnect · English', links: [
+            {title: 'Overview and source status', href: '/projects/multiconnect/en'},
+            {title: 'Installation and process registration', href: '/projects/multiconnect/en/install'},
+            {title: 'Usage and API', href: '/projects/multiconnect/en/usage'},
+            {title: 'Compatibility, security and tests', href: '/projects/multiconnect/en/compatibility'},
+        ]},
+    ],
+    pusher: [
+        {title: 'Triangle Pusher · Русский', links: [
+            {title: 'Обзор и статус публикации', href: '/projects/pusher'},
+            {title: 'Установка и требования', href: '/projects/pusher/install'},
+            {title: 'Подключение и отправка событий', href: '/projects/pusher/usage'},
+            {title: 'Эксплуатация и безопасность', href: '/projects/pusher/operations'},
+            {title: 'Совместимость и ограничения', href: '/projects/pusher/compatibility'},
+        ]},
+        {title: 'Triangle Pusher · English', links: [
+            {title: 'Overview and publication status', href: '/projects/pusher/en'},
+            {title: 'Installation and requirements', href: '/projects/pusher/en/install'},
+            {title: 'Connect and publish events', href: '/projects/pusher/en/usage'},
+            {title: 'Operations and security', href: '/projects/pusher/en/operations'},
+            {title: 'Compatibility and limits', href: '/projects/pusher/en/compatibility'},
+        ]},
+    ],
     'triangle-session': [
         {title: 'Triangle Session · Русский', links: [
             {title: 'Обзор и релиз', href: '/projects/triangle-session'},

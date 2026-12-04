@@ -1,0 +1,29 @@
+export const pageTitle = 'Подключение и события Triangle Pusher'
+export const description =
+  'WebSocket endpoint, события протокола, каналы, авторизация и HTTP trigger.'
+
+# Подключение и отправка событий
+
+Клиент подключается по WebSocket к `/app/{app_key}` с query-параметром `protocol=7`, выполняя стандартный WebSocket upgrade и отправляя JSON text frames. При успешном подключении сервер присылает `pusher:connection_established` с числовым `socket_id` и `activity_timeout` 120 секунд. Для ping сервер отвечает `pusher:pong` на `pusher:ping`.
+
+Поддерживаются публичные каналы, подписки `private-` и `presence-` с HMAC-подписью, отписка и presence snapshot с `member_added` / `member_removed`. Клиентские события с префиксом `client-` принимаются только при включённом `allow_client_events=true`, только в уже авторизованном private/presence-канале. По умолчанию они выключены.
+
+Для private-подписки host-приложение сначала проверяет пользователя и возвращает authorization value:
+
+```text
+{app_key}:{hex(HMAC-SHA256(app_secret, socket_id + ":" + channel))}
+```
+
+Для presence-подписки подпись включает точную строку JSON `channel_data`:
+
+```text
+{app_key}:{hex(HMAC-SHA256(app_secret, socket_id + ":" + channel + ":" + channel_data))}
+```
+
+`channel_data` должен содержать строковый или целочисленный `user_id`; необязательный `user_info` — JSON object. Сервер проверяет подпись, но не аутентифицирует пользователей и не предоставляет маршрут авторизации. Не доверяйте переданным клиентом данным до проверки в host-приложении. Для вычисления значения после решения о доступе доступен `Triangle\Pusher\Signature::channelAuthorization()`.
+
+Серверные события отправляются подписанным HTTP `POST /apps/{app_id}/events`. Тело содержит `name`, `channel` либо список `channels` и `data`; допустимо одно событие на запрос, до 100 каналов. `data` может быть JSON-значением или строкой; строка передаётся подписчикам без дополнительной JSON-кодировки. Подпись — HMAC-SHA256 от `METHOD + newline + PATH + newline + sorted query`, кроме `auth_signature`; используются `auth_key`, `auth_timestamp`, `auth_version=1.0`, `body_md5` от точного тела и `auth_signature`. Значения query декодируются один раз; допускается расхождение часов не более 600 секунд. Подробный формат сверяйте с [Pusher HTTP API](https://pusher.com/docs/channels/server_api/http-api/) и тестами выбранной версии.
+
+## Границы формата
+
+Имена каналов ограничены ASCII `[A-Za-z0-9_-=@,.;]` и 164 байтами; имена событий — ASCII-буквы, цифры, `_`, `-` и 200 байтами. События с префиксом `pusher:` или `pusher_` зарезервированы. Лимит сообщения — не более 10 000 байт; тело HTTP-запроса ограничивается настройкой сообщения плюс 20 000 байт служебного запаса (по умолчанию 30 000 байт). Одно соединение может подписаться не более чем на 100 каналов.

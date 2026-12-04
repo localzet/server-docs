@@ -1,0 +1,13 @@
+export const pageTitle = 'Совместимость и проверки Triangle Pusher'
+export const description =
+  'Проверяемое подмножество Pusher Channels и ограничения доказательств.'
+
+# Совместимость и проверки
+
+Реализация принимает WebSocket endpoint `/app/{app_key}` только с `protocol=7`, обрабатывает text frames, ping/pong, подписку и отписку, публичные/private/presence-каналы и подписанный `POST /apps/{app_id}/events`. Presence snapshot и события входа/выхода участника реализованы. Интеграционные тесты дополнительно проверяют клиентские события, неверную подпись, неверный endpoint, чрезмерный payload и завершение тестового процесса.
+
+Проверки в исходном репозитории объявлены как `composer lint` и `composer test`; интеграционный сценарий требует `proc_open` и `pcntl`. Наличие этих проверок не доказывает совместимость со всеми Pusher SDK, полную спецификацию протокола, production readiness или поведение под нагрузкой.
+
+Не реализованы encrypted/cache channels, user sign-in, пользовательский auth route, webhooks, пакетная отправка и остальные API Pusher. Для принятия в конкретное приложение проверьте используемые параметры SDK, TLS/Origin и прикладную авторизацию на целевой конфигурации. После публикации также перепроверьте версию и ограничения зависимостей именно выбранного релиза: публикация пока недоступна.
+
+Сверяйте протокол с первичной документацией: [Pusher WebSocket protocol](https://pusher.com/docs/channels/library_auth_reference/pusher-websockets-protocol/), [authentication signatures](https://pusher.com/docs/channels/library_auth_reference/auth-signatures/) и [HTTP API](https://pusher.com/docs/channels/server_api/http-api/).

@@ -23,6 +23,8 @@ const BILINGUAL_PROJECTS = new Set([
     'triangle-database',
     'triangle-events',
     'triangle-middleware',
+    'multiconnect',
+    'pusher',
     'triangle-oauth',
     'triangle-router',
     'triangle-session',
@@ -135,6 +137,29 @@ const RELATED_PROJECTS = {
         'https://github.com/Triangle-org/Middleware',
         'Stable release 2.0.3 targets Triangle Engine 9.',
         ['Register request and response middleware', 'Control middleware order and scope', 'Integrate middleware with routed requests'],
+    ],
+    multiconnect: [
+        'Triangle MultiConnect',
+        'Process-local connection registry and Localzet Server handler for long-lived TCP/WebSocket services, with an optional Localzet Cluster adapter.',
+        'https://github.com/Triangle-org/triangle-plugin-multiconnect',
+        'Current source requires PHP 8.1+ and Localzet Server 7. No published tag or release was confirmed from the inspected source.',
+        [
+            'Register connection IDs and clean up UID/group membership on close',
+            'Route TCP/WebSocket connection lifecycle and messages through GatewayServer hooks',
+            'Delegate distributed sends to the optional Localzet Cluster client API',
+        ],
+    ],
+    pusher: [
+        'Triangle Pusher',
+        'Single-process realtime server implementing a tested subset of Pusher Channels WebSocket protocol v7 and a signed HTTP event trigger API.',
+        'https://github.com/Triangle-org/triangle-plugin-pusher',
+        'Current source targets PHP 8.1+, Triangle Engine 9, and Router 2. The package is not yet published on Packagist.',
+        [
+            'Accept Pusher Channels WebSocket protocol v7 connections',
+            'Authorize private and presence channel subscriptions through the host application',
+            'Publish signed events through the HTTP trigger endpoint',
+            'Keep subscription state in one process with bounded connections and message sizes',
+        ],
     ],
     'triangle-cron': [
         'Triangle Cron',

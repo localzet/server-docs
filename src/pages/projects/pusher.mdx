@@ -1,0 +1,18 @@
+export const pageTitle = 'Triangle Pusher'
+export const description =
+  'Подмножество протокола Pusher Channels для Triangle: WebSocket v7 и подписанный HTTP trigger.'
+
+# Triangle Pusher
+
+Triangle Pusher — однопроцессный realtime-сервер для Triangle-приложений. Он реализует проверяемое тестами подмножество Pusher Channels WebSocket protocol v7 и HTTP API отправки событий. Это совместимость протокола, а не размещённый сервис Pusher; поддержка всех клиентов и функций Pusher не заявлена.
+
+На момент подготовки документации пакет ещё не опубликован для установки через Composer. Команда установки и сведения о стабильном релизе пока недоступны; после публикации перепроверьте Packagist, GitHub visibility, тег и constraints выбранного релиза. Исходная конфигурация рассчитана на PHP `^8.1`, Triangle Engine `^9.0` и Router `^2.0`.
+
+Решение о доступе к private- и presence-каналам принимает host-приложение. Подписки находятся в памяти одного процесса; требуется ровно один worker и один экземпляр. Для работы HTTP event trigger и WebSocket подписчиков нужен один общий listener.
+
+## Практические руководства
+
+- [Установка и статус публикации](pusher/install)
+- [Подключение и отправка событий](pusher/usage)
+- [Эксплуатация и безопасность](pusher/operations)
+- [Совместимость и ограничения](pusher/compatibility)
