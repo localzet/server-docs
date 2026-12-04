@@ -1,0 +1,32 @@
+export const pageTitle = 'Packager: compatibility and checks'
+export const description = 'Verified Localzet Packager platform evidence, smoke-test scope, and remaining release gates.'
+
+# Compatibility and checks
+
+## Verified platform evidence
+
+The report dated 4 November 2026 records static-php-cli `2.8.6`, PHP `8.4.27`, Linux x86-64, and a `micro.sfx` runtime with `phar`, `posix`, `pcntl`, `sockets`, `openssl`, and `ctype`. The packaged Server 7 ran in `scratch` without system PHP or dynamic libraries. The test covered HTTP requests handled by two workers, HTTPS with a temporary certificate, and clean SIGINT shutdown. Artifact hashes and run details are in the [repository report](https://github.com/localzet/Packager/blob/main/docs/compatibility-spike.md).
+
+That smoke applies to the recorded toolchain and source snapshot. It does not prove universal compatibility across applications or production environments.
+
+## Local checks
+
+```sh
+composer validate --strict
+composer run lint
+composer run test
+composer audit
+```
+
+Packager tests cover the manifest, test PHAR creation and execution, traversal rejection, signatures/SBOM, and the license client against a local HTTPS fixture. They do not replace building an application with its production dependency graph and running the resulting executable on every target OS.
+
+## Open release gates
+
+- Only `linux-x86_64` is supported; ARM64 has not been verified.
+- Reproducible builds and independent artifact comparison have not been verified.
+- Production certificates, staging/production activation, and KMS signing have not been verified.
+- There is no independent verifier or provenance attestation.
+- SBOM is checked against JSON Schema, but semantic SPDX validation and third-party license confirmation are not automated.
+- PHP source can be extracted from the PHAR.
+
+Treat Packager as a prototype until these gates close. Do not distribute licensed production binaries built with it before then.

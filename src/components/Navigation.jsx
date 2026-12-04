@@ -478,6 +478,22 @@ const projectNavigation = {
     storage: [{title: 'Storage', links: [{title: 'Обзор и безопасность', href: '/projects/storage'}, {title: 'Сервер и клиент', href: '/projects/storage/start'}, {title: 'Операции и ограничения', href: '/projects/storage/reference'}]}],
     tunnel: [{title: 'Tunnel', links: [{title: 'Обзор и протокол', href: '/projects/tunnel'}, {title: 'События и очереди', href: '/projects/tunnel/start'}, {title: 'Клиент, форматы и доставка', href: '/projects/tunnel/reference'}]}],
     noter: [{title: 'Noter', links: [{title: 'Обзор', href: '/projects/noter'}, {title: 'Установка и отправка заметки', href: '/projects/noter/start'}, {title: 'Настройка сервера-приёмника', href: '/projects/noter/reference'}]}],
+    packager: [
+        {title: 'Packager · Русский', links: [
+            {title: 'Обзор и статус', href: '/projects/packager'},
+            {title: 'Установка и сборка', href: '/projects/packager/install'},
+            {title: 'Manifest и команды CLI', href: '/projects/packager/manifest'},
+            {title: 'Подпись и лицензирование', href: '/projects/packager/licensing'},
+            {title: 'Совместимость и проверки', href: '/projects/packager/compatibility'},
+        ]},
+        {title: 'Packager · English', links: [
+            {title: 'Overview and status', href: '/projects/packager/en'},
+            {title: 'Install and build', href: '/projects/packager/en/install'},
+            {title: 'Manifest and CLI', href: '/projects/packager/en/manifest'},
+            {title: 'Signing and licensing', href: '/projects/packager/en/licensing'},
+            {title: 'Compatibility and checks', href: '/projects/packager/en/compatibility'},
+        ]},
+    ],
     media: [
         {title: 'Triangle Media · Русский', links: [
             {title: 'Обзор', href: '/projects/media'},

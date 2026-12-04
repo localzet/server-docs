@@ -1,0 +1,49 @@
+export const pageTitle = 'Packager: установка и сборка'
+export const description = 'Требования к Localzet Packager, подготовка static-php-cli и micro.sfx, установка production-зависимостей и сборка.'
+
+# Установка и сборка
+
+## Требования
+
+- PHP CLI с расширениями `json`, `phar` и `sodium`.
+- Закреплённая версия static-php-cli 2.x и собранный для неё `micro.sfx`.
+- Поддерживаемая цель текущего прототипа: `linux-x86_64`.
+- Проект приложения с установленными production-зависимостями, соответствующими его `composer.lock`.
+
+Сборка runtime не входит в Packager: подготовьте `micro.sfx` отдельно и укажите фактические пути и версию toolchain в manifest.
+
+## Установите Packager
+
+```sh
+git clone https://github.com/localzet/Packager.git
+cd Packager
+composer install --no-interaction
+php bin/localzet-packager --help
+```
+
+Поскольку стабильный релиз ещё не опубликован, команды выше используют исходники выбранной Git-ветки. Не подменяйте ими закреплённый release artifact в production.
+
+## Подготовьте приложение и соберите
+
+Для приложения выполните установку production-зависимостей в изолированной build-среде:
+
+```sh
+cd ../my-application
+composer install --no-dev --no-scripts --no-plugins --prefer-dist --no-interaction
+```
+
+Затем проверьте manifest и соберите приложение из каталога Packager:
+
+```sh
+cd ../Packager
+php bin/localzet-packager validate packager.json
+php -d phar.readonly=0 bin/localzet-packager build packager.json
+```
+
+Сборка создаёт исполняемый файл, рядом с ним — `.manifest.json` и `.spdx.json`. CLI откажется перезаписывать существующие артефакты. `output` должен располагаться вне дерева исходного проекта.
+
+## Изоляция сборки
+
+Packager не является sandbox для недоверенного исходного кода. Перед сборкой проверьте состав каталога и используйте отдельный worker с минимальными правами. Инструмент исключает известные VCS/IDE-файлы, `.env*`, `auth.json` и `composer-auth.json`, но это не универсальный secret scanner.
+
+Следующий шаг — [описание manifest и команд](./packager/manifest).

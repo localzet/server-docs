@@ -1,0 +1,47 @@
+export const pageTitle = 'Packager: manifest и команды CLI'
+export const description = 'Схема manifest Localzet Packager, пути проекта и toolchain, проверка Composer lockfile, build metadata и команды.'
+
+# Manifest и команды CLI
+
+Manifest — JSON-файл схемы `1`. Относительные пути вычисляются от каталога самого manifest, а не от текущего рабочего каталога.
+
+```json
+{
+  "schema_version": 1,
+  "project": {
+    "root": "../my-application",
+    "entrypoint": "server.php"
+  },
+  "target": "linux-x86_64",
+  "php_version": "8.4.27",
+  "extensions": ["phar", "pcntl", "posix", "sockets", "openssl", "ctype"],
+  "toolchain": {
+    "spc": "/opt/static-php-cli/bin/spc",
+    "micro": "/opt/static-php-cli/buildroot/bin/micro.sfx",
+    "version": "2.8.6"
+  },
+  "output": "../dist/my-application"
+}
+```
+
+`project.root` задаёт каталог приложения; `entrypoint` должен находиться внутри него. `target` сейчас принимает только `linux-x86_64`. `php_version` должна в точности совпадать с PHP из `micro.sfx`. Поле `extensions` перечисляет расширения, которые обязан загрузить runtime.
+
+## Composer-граф
+
+Если проект содержит `composer.json`, рядом должны быть `composer.lock`, `vendor/autoload.php` и `vendor/composer/installed.json`. Сборка сверяет версии, источники и ссылки пакетов из `vendor/` с lockfile и отклоняет dev-зависимости или расхождения. Сначала установите production-граф командой `composer install --no-dev --no-scripts --no-plugins`; Packager Composer не запускает.
+
+## Команды
+
+```sh
+php bin/localzet-packager validate packager.json
+php -d phar.readonly=0 bin/localzet-packager build packager.json
+php bin/localzet-packager keygen /secure/release.key /secure/release.pub
+php bin/localzet-packager sign ../dist/my-application /secure/release.key
+php bin/localzet-packager verify ../dist/my-application /secure/trusted-release.pub
+```
+
+`validate` проверяет manifest и дерево проекта. `build` создаёт binary, `.manifest.json` и SPDX 2.3 `.spdx.json`. Metadata фиксирует target, проверенные runtime/extension данные, версии backend и хеши lockfile, runtime, бинарника и SBOM. Неподтверждённые лицензии помечаются `NOASSERTION`.
+
+`keygen` отказывается перезаписывать существующие ключи и ограничивает доступ к приватному файлу. `sign` подписывает исполняемый файл, metadata и SBOM вместе. `verify` принимает отдельно доверенный публичный ключ; публичный ключ из комплекта автоматически не считается доверенным. Подпись не заменяет provenance.
+
+Для опционального лицензированного manifest изучите [лицензирование и защиту](./packager/licensing).
