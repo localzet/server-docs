@@ -168,7 +168,7 @@ const RELATED_PROJECTS = {
         'Triangle Engine',
         'PHP application engine for Triangle with request handling, routing integration, service lifecycle, and runtime helpers.',
         'https://github.com/Triangle-org/Engine',
-        'Stable release 9.0.0 for Localzet Server 7.1+.',
+        'Stable release 9.0.1 for Localzet Server 7.1+.',
         [
             'PHP application engine for Triangle projects',
             'Request, response, context, bootstrap, and service-container integration',

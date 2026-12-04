@@ -32,4 +32,4 @@ $envelope = triangle_response(['id' => 42], 200);
 
 `Triangle\Engine\Request` наследует `localzet\Server\Protocols\Http\Request` и переопределяет `file()` для объектов Engine `File`. `Triangle\Engine\Response` наследует Server HTTP Response; в нём доступны методы родительского ответа и `exception(?Throwable $throwable = null)`.
 
-Сверяйте параметры и возвращаемые типы с исходниками выбранной версии Engine и Localzet Server: Engine 8.1.11 для Server 4 и Engine 9.0.0 для Server 7 имеют разные глобальные helpers. Подробнее — в [таблице совместимости](/projects/engine/compatibility).
+`triangle_env()` добавлен в 9.0.1 для типизированного доступа к окружению и работает без Illuminate. В приложениях с Illuminate его имя помогает избежать конфликта с `env()`. Сверяйте параметры и возвращаемые типы с исходниками выбранной версии Engine и Localzet Server: Engine 8.1.11 для Server 4 и Engine 9.0.1 для Server 7 имеют разные глобальные helpers. Подробнее — в [таблице совместимости](/projects/engine/compatibility).
