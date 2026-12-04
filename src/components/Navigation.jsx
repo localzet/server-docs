@@ -182,6 +182,7 @@ const serverNavigation = [
             {title: 'Процессы и команды', href: '/current/runtime'},
             {title: 'Event loop и таймеры', href: '/current/event-loops'},
             {title: 'Протоколы и framing', href: '/current/protocols'},
+            {title: 'Пользовательский TCP-протокол', href: '/current/custom-protocols'},
             {title: 'HTTP', href: '/current/http'},
             {title: 'Сессии', href: '/current/sessions'},
             {title: 'Gateway и TCP proxy', href: '/current/gateway'},

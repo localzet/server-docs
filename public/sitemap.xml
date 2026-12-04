@@ -29,6 +29,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/current/custom-protocols</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/current/event-loops</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

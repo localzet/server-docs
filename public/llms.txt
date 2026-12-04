@@ -12,7 +12,7 @@
 
 ## Capabilities
 
-- HTTP/1.x over PHP streams, including TLS configuration, streaming file responses, and Server-Sent Events.
+- HTTP/1.x over PHP streams, including TLS configuration, mutual TLS client-certificate checks, streaming file responses, and Server-Sent Events.
 - WebSocket, raw TCP, UDP, and an interface for application-defined protocols and message framing.
 - Selectable event loop backends, worker lifecycle commands, graceful shutdown, reload, and supported Unix hot upgrade.
 - HTTP/1.x reverse proxy and raw TCP proxy components with upstream pooling.
@@ -25,7 +25,7 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 
 ## Important limits
 
-- The runtime does not implement HTTP/2 or HTTP/3.
+- The runtime does not implement HTTP/2, HTTP/3, QUIC, or gRPC. ALPN does not activate unsupported protocols; HTTP and WebSocket codecs close TLS connections negotiated to protocols other than `http/1.1`.
 - It does not provide application authentication, authorization, rate limiting, service discovery, or API management.
 - Performance depends on the application and deployment environment; the project does not publish universal throughput or connection-capacity guarantees.
 - Examples in the current handbook describe the current source tree. Verify package version and API compatibility before upgrading an existing application.
@@ -38,6 +38,7 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 - [Processes and runtime commands](https://server.localzet.com/current/runtime)
 - [Event loops and timers](https://server.localzet.com/current/event-loops)
 - [Protocols and message framing](https://server.localzet.com/current/protocols)
+- [Custom TCP framing example](https://server.localzet.com/current/custom-protocols)
 - [HTTP, responses, files, and SSE](https://server.localzet.com/current/http)
 - [Sessions](https://server.localzet.com/current/sessions)
 - [Gateway and TCP proxy](https://server.localzet.com/current/gateway)

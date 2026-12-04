@@ -43,6 +43,6 @@ export const description = 'Официальная документация Loca
 
 ## Границы реализации
 
-Сервер реализует HTTP/1.x, TLS поверх PHP streams, WebSocket, TCP и UDP. Gateway включает raw TCP proxy и потоковый HTTP/1.x reverse proxy с WebSocket Upgrade. Он не является HTTP/2/3 ingress, API management платформой или системой service discovery. В проекте нет встроенной аутентификации приложения, rate limiter или гарантии производительности для произвольной нагрузки.
+Сервер реализует HTTP/1.x, TLS поверх PHP streams, WebSocket, TCP и UDP; для TLS listener доступна взаимная проверка клиентских сертификатов. HTTP/2, HTTP/3, QUIC и gRPC пока не реализованы. Gateway включает raw TCP proxy и потоковый HTTP/1.x reverse proxy с WebSocket Upgrade. Он не является HTTP/2/3 ingress, API management платформой или системой service discovery. В проекте нет встроенной аутентификации приложения, rate limiter или гарантии производительности для произвольной нагрузки.
 
 Справочные страницы, которые не входят в текущую документацию, помечены как архивные. Для актуального кода начинайте с раздела **Версия 7.2.3** в меню.

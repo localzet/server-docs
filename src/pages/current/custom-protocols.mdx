@@ -1,0 +1,62 @@
+export const pageTitle = 'Пользовательский TCP-протокол'
+export const description = 'Пошаговый пример ProtocolInterface в Localzet Server 7: framing по переводу строки, разбор сообщения, кодирование ответа и необходимые проверки.'
+
+# Пользовательский TCP-протокол
+
+TCP передаёт поток байтов, а не готовые сообщения: один пакет приложения может прийти несколькими чтениями, а несколько сообщений — в одном чтении. `ProtocolInterface` задаёт правила, по которым Localzet Server выделяет сообщение из этого потока.
+
+## Контракт интерфейса
+
+- `input($buffer, $connection)` возвращает длину первого полного сообщения в байтах. Верните `0`, если граница сообщения пока не получена.
+- `decode($buffer, $connection)` получает ровно выделенный пакет и возвращает значение для `onMessage`.
+- `encode($data, $connection)` преобразует данные приложения в байты для отправки.
+
+`input()` возвращает `int`; `false` не является допустимым результатом. Выбрасывайте исключение либо закрывайте соединение через подходящий API, когда пакет нарушает правила протокола. Не предполагайте, что один вызов чтения соответствует одному сообщению.
+
+## Пример: сообщения, разделённые переводом строки
+
+```php
+<?php
+
+use localzet\Server;
+use localzet\Server\Connection\ConnectionInterface;
+use localzet\Server\Protocols\ProtocolInterface;
+
+require __DIR__ . '/vendor/autoload.php';
+
+final class LineProtocol implements ProtocolInterface
+{
+    public static function input(string $buffer, ConnectionInterface $connection): int
+    {
+        $newline = strpos($buffer, "\n");
+
+        return $newline === false ? 0 : $newline + 1;
+    }
+
+    public static function decode(string $buffer, ConnectionInterface $connection): string
+    {
+        return rtrim($buffer, "\r\n");
+    }
+
+    public static function encode(mixed $data, ConnectionInterface $connection): string
+    {
+        return (string) $data . "\n";
+    }
+}
+
+$server = new Server('tcp://127.0.0.1:9000');
+$server->protocol = LineProtocol::class;
+$server->onMessage = static function (ConnectionInterface $connection, mixed $message): void {
+    $connection->send($message);
+};
+
+Server::runAll();
+```
+
+Здесь `input()` считает перевод строки частью сообщения. `decode()` удаляет завершающие CR/LF, а `encode()` добавляет один LF к ответу.
+
+## Проверки перед использованием
+
+Покройте частичное сообщение, несколько сообщений в одном буфере, максимальный размер кадра, некорректные данные и закрытие клиента во время чтения. Настройте лимит буфера и таймаут кадра на сервере. Framing не обеспечивает аутентификацию, шифрование или проверку полномочий приложения.
+
+Список встроенных протоколов и неподдерживаемых HTTP/2, gRPC, QUIC и HTTP/3 приведён в [справочнике протоколов текущей версии](/current/protocols).

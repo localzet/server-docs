@@ -1,5 +1,5 @@
-export const pageTitle = 'Протоколы и границы сообщений'
-export const description = 'TCP framing и встроенные HTTP, WebSocket, UDP протоколы Localzet Server; пример пользовательского ProtocolInterface.'
+export const pageTitle = 'Протоколы и framing Server 7'
+export const description = 'HTTP/1.x, TLS и mTLS, WebSocket, TCP, UDP и пользовательский framing в Localzet Server 7; HTTP/2, gRPC, QUIC и HTTP/3 пока не реализованы.'
 
 # Протоколы и границы сообщений
 
@@ -13,7 +13,21 @@ TCP переносит поток байтов и сам по себе не со
 | `https://host:port` | HTTP/1.x поверх TLS stream context |
 | `websocket://host:port` | WebSocket поверх HTTP Upgrade |
 
-Ветка реализует HTTP/1.x, не HTTP/2 или HTTP/3. TLS требует корректных сертификата и ключа в stream context или завершения TLS на доверенном reverse proxy. На TLS listener можно включить взаимную проверку клиентских сертификатов через `LOCALZET_SSL_VERIFY_PEER=true` и CA-файл `LOCALZET_SSL_CAFILE`; см. [модель безопасности](/current/security).
+## Что поддерживается
+
+| Возможность | Статус | Граница |
+|---|---|---|
+| HTTP/1.x | Реализован | Встроенный parser и HTTP callbacks |
+| HTTPS и mTLS | Реализованы | TLS поверх PHP streams; клиентский сертификат проверяется до callback-а, сопоставление сертификата с пользователем остаётся приложению |
+| WebSocket | Реализован | HTTP Upgrade и WebSocket frames |
+| TCP и UDP | Реализованы | TCP передаёт поток байтов; приложению нужно выбрать framing. UDP передаёт datagram-ы |
+| HTTP/2 | Не реализован | `h2` в ALPN не включает этот протокол; TLS-соединение закрывается, если клиент согласовал неподдерживаемый протокол |
+| gRPC | Не реализован | Встроенных gRPC transport, HTTP mapping и Protobuf tooling нет |
+| QUIC и HTTP/3 | Не реализованы | В проекте нет QUIC transport и HTTP/3 listener-а |
+
+TLS требует корректных сертификата и ключа в stream context или завершения TLS на доверенном reverse proxy. На TLS listener можно включить взаимную проверку клиентских сертификатов через `LOCALZET_SSL_VERIFY_PEER=true` и CA-файл `LOCALZET_SSL_CAFILE`; см. [модель безопасности](/current/security).
+
+`ProtocolInterface` задаёт framing сообщений в текущем потоке соединения. Сам по себе он не добавляет multiplexing, flow control или отдельные HTTP/2/QUIC transport-ы. Будущая реализация нового transport-а должна пройти тесты совместимости с независимыми клиентами, некорректных и частичных кадров, resource limits, graceful shutdown, TLS identity и нагрузочную проверку; наличие API или теста parser-а не считается поддержкой протокола.
 
 ## Пользовательский TCP-протокол
 
@@ -57,4 +71,4 @@ Server::runAll();
 
 WebSocket listener обрабатывает HTTP Upgrade, маскированные клиентские frames, fragmentation и close handshake. При graceful остановке сервер отправляет close code 1001 открытым соединениям. Прикладные callback-и доступны через `onWebSocketConnect`, `onWebSocketConnected`, `onWebSocketPing`, `onWebSocketPong` и `onWebSocketClose`.
 
-См. [HTTP и обработчики сообщений](/current/http). Пример из [архивного справочника пользовательских протоколов](/protocols/custom) может требовать адаптации к текущей версии.
+См. [HTTP и обработчики сообщений](/current/http) и [пошаговый пример пользовательского TCP-протокола](/current/custom-protocols).
