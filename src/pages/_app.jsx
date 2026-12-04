@@ -17,6 +17,7 @@ const CLUSTER_TITLE = 'Localzet Cluster — документация'
 const CLUSTER_DESCRIPTION = 'Документация Localzet Cluster: распределённая архитектура Gateway/Business Worker для приложений на PHP, регистрация узлов и маршрутизация клиентских соединений.'
 const BILINGUAL_PROJECTS = new Set([
     'media',
+    'packager',
     'triangle-console',
     'triangle-cron',
     'triangle-database',
@@ -206,6 +207,17 @@ const RELATED_PROJECTS = {
     storage: ['Localzet Storage', 'Client/server shared in-memory store for Localzet Server. Object deserialization is disabled by default.', 'https://github.com/localzet/Storage', 'Stable release 2.0.1.'],
     tunnel: ['Localzet Tunnel', 'Client/server messaging channel for Localzet Server processes.', 'https://github.com/localzet/Tunnel', 'Stable release 4.0.2.'],
     noter: ['Noter', 'Command-line utility for sending notes to an HTTP receiver; it uses Localzet HTTP Client transitively.', 'https://github.com/localzet/Noter', 'Stable release 0.1.14 requires PHP 8.4.1+.'],
+    packager: [
+        'Localzet Packager',
+        'Development-stage CLI for building Linux x86-64 standalone executables for Localzet Server and Triangle applications with static-php-cli.',
+        'https://github.com/localzet/Packager',
+        'No stable release. Production activation service, ARM64, reproducible builds, and independent artifact verification remain unverified.',
+        [
+            'Validate a JSON manifest and the locked production Composer graph',
+            'Package application files as PHAR and combine them with a prepared micro.sfx runtime',
+            'Generate build metadata and SPDX SBOM; sign and verify release bundles with Ed25519',
+        ],
+    ],
     media: [
         'Triangle Media',
         'Image upload and processing plugin for Triangle Engine 9: validates local files and public HTTP(S) URLs, converts images, applies bounded transformations, and stores metadata through host adapters.',

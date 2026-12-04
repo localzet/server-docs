@@ -25,6 +25,7 @@ const projectGroups = [
             {id: 'storage', title: 'Storage', href: '/projects/storage'},
             {id: 'tunnel', title: 'Tunnel', href: '/projects/tunnel'},
             {id: 'noter', title: 'Noter', href: '/projects/noter'},
+            {id: 'packager', title: 'Packager', href: '/projects/packager'},
         ],
     },
     {
