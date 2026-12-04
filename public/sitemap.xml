@@ -394,6 +394,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/httpclient/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/httpclient/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/httpclient/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/httpclient/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -489,6 +504,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/mqtt/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/mqtt/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/mqtt/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/mqtt/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -569,6 +599,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/proxy/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/proxy/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/proxy/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/proxy/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -580,6 +625,21 @@
   </url>
   <url>
     <loc>https://server.localzet.com/projects/psr7</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/psr7/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/psr7/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/psr7/en/start</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -599,6 +659,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/socketio/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/socketio/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/socketio/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/socketio/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -614,6 +689,21 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/projects/socks5/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/socks5/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/socks5/en/start</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/projects/socks5/reference</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -625,6 +715,21 @@
   </url>
   <url>
     <loc>https://server.localzet.com/projects/storage</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/storage/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/storage/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/storage/en/start</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -1190,6 +1295,21 @@
   </url>
   <url>
     <loc>https://server.localzet.com/projects/tunnel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/tunnel/en</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/tunnel/en/reference</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/projects/tunnel/en/start</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
