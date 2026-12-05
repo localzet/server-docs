@@ -182,6 +182,7 @@ const serverNavigation = [
             {title: 'Процессы и команды', href: '/current/runtime'},
             {title: 'Event loop и таймеры', href: '/current/event-loops'},
             {title: 'Протоколы и framing', href: '/current/protocols'},
+            {title: 'Пользовательский TCP-протокол', href: '/current/custom-protocols'},
             {title: 'HTTP', href: '/current/http'},
             {title: 'Сессии', href: '/current/sessions'},
             {title: 'Gateway и TCP proxy', href: '/current/gateway'},
@@ -291,7 +292,18 @@ const projectNavigation = {
             {title: 'Tests and coverage limits', href: '/projects/engine/en/testing'},
         ]},
     ],
-    console: [{title: 'Localzet Console', links: [{title: 'Обзор', href: '/projects/console'}, {title: 'Установка и команды', href: '/projects/console/start'}, {title: 'Laravel bridge и TUI', href: '/projects/console/reference'}]}],
+    console: [
+        {title: 'Localzet Console · Русский', links: [
+            {title: 'Обзор и выпуск', href: '/projects/console'},
+            {title: 'Установка и команды', href: '/projects/console/start'},
+            {title: 'Laravel bridge и TUI API', href: '/projects/console/reference'},
+        ]},
+        {title: 'Localzet Console · English', links: [
+            {title: 'Overview and release', href: '/projects/console/en'},
+            {title: 'Installation and commands', href: '/projects/console/en/start'},
+            {title: 'Laravel bridge and TUI API', href: '/projects/console/en/reference'},
+        ]},
+    ],
     'triangle-console': [
         {title: 'Triangle Console · Русский', links: [
             {title: 'Обзор и релиз', href: '/projects/triangle-console'},
@@ -322,6 +334,36 @@ const projectNavigation = {
             {title: 'Eloquent and query builder', href: '/projects/triangle-database/en/usage'},
             {title: 'Operations and security', href: '/projects/triangle-database/en/operations'},
             {title: 'Compatibility and tests', href: '/projects/triangle-database/en/compatibility'},
+        ]},
+    ],
+    multiconnect: [
+        {title: 'Triangle MultiConnect · Русский', links: [
+            {title: 'Обзор и статус исходников', href: '/projects/multiconnect'},
+            {title: 'Установка и регистрация процесса', href: '/projects/multiconnect/install'},
+            {title: 'Использование и API', href: '/projects/multiconnect/usage'},
+            {title: 'Совместимость, безопасность и тесты', href: '/projects/multiconnect/compatibility'},
+        ]},
+        {title: 'Triangle MultiConnect · English', links: [
+            {title: 'Overview and source status', href: '/projects/multiconnect/en'},
+            {title: 'Installation and process registration', href: '/projects/multiconnect/en/install'},
+            {title: 'Usage and API', href: '/projects/multiconnect/en/usage'},
+            {title: 'Compatibility, security and tests', href: '/projects/multiconnect/en/compatibility'},
+        ]},
+    ],
+    pusher: [
+        {title: 'Triangle Pusher · Русский', links: [
+            {title: 'Обзор и статус публикации', href: '/projects/pusher'},
+            {title: 'Установка и требования', href: '/projects/pusher/install'},
+            {title: 'Подключение и отправка событий', href: '/projects/pusher/usage'},
+            {title: 'Эксплуатация и безопасность', href: '/projects/pusher/operations'},
+            {title: 'Совместимость и ограничения', href: '/projects/pusher/compatibility'},
+        ]},
+        {title: 'Triangle Pusher · English', links: [
+            {title: 'Overview and publication status', href: '/projects/pusher/en'},
+            {title: 'Installation and requirements', href: '/projects/pusher/en/install'},
+            {title: 'Connect and publish events', href: '/projects/pusher/en/usage'},
+            {title: 'Operations and security', href: '/projects/pusher/en/operations'},
+            {title: 'Compatibility and limits', href: '/projects/pusher/en/compatibility'},
         ]},
     ],
     'triangle-session': [
@@ -478,6 +520,22 @@ const projectNavigation = {
     storage: [{title: 'Storage', links: [{title: 'Обзор и безопасность', href: '/projects/storage'}, {title: 'Сервер и клиент', href: '/projects/storage/start'}, {title: 'Операции и ограничения', href: '/projects/storage/reference'}]}],
     tunnel: [{title: 'Tunnel', links: [{title: 'Обзор и протокол', href: '/projects/tunnel'}, {title: 'События и очереди', href: '/projects/tunnel/start'}, {title: 'Клиент, форматы и доставка', href: '/projects/tunnel/reference'}]}],
     noter: [{title: 'Noter', links: [{title: 'Обзор', href: '/projects/noter'}, {title: 'Установка и отправка заметки', href: '/projects/noter/start'}, {title: 'Настройка сервера-приёмника', href: '/projects/noter/reference'}]}],
+    packager: [
+        {title: 'Packager · Русский', links: [
+            {title: 'Обзор и статус', href: '/projects/packager'},
+            {title: 'Установка и сборка', href: '/projects/packager/install'},
+            {title: 'Manifest и команды CLI', href: '/projects/packager/manifest'},
+            {title: 'Подпись и лицензирование', href: '/projects/packager/licensing'},
+            {title: 'Совместимость и проверки', href: '/projects/packager/compatibility'},
+        ]},
+        {title: 'Packager · English', links: [
+            {title: 'Overview and status', href: '/projects/packager/en'},
+            {title: 'Install and build', href: '/projects/packager/en/install'},
+            {title: 'Manifest and CLI', href: '/projects/packager/en/manifest'},
+            {title: 'Signing and licensing', href: '/projects/packager/en/licensing'},
+            {title: 'Compatibility and checks', href: '/projects/packager/en/compatibility'},
+        ]},
+    ],
     media: [
         {title: 'Triangle Media · Русский', links: [
             {title: 'Обзор', href: '/projects/media'},

@@ -1,0 +1,32 @@
+export const pageTitle = 'Packager: совместимость и проверки'
+export const description = 'Проверенная матрица Localzet Packager, состав smoke-теста и незакрытые задачи для выпуска.'
+
+# Совместимость и проверки
+
+## Проверенные платформы
+
+В отчёте от 4 ноября 2026 зафиксированы static-php-cli `2.8.6`, PHP `8.4.27`, Linux x86-64 и runtime `micro.sfx` с `phar`, `posix`, `pcntl`, `sockets`, `openssl` и `ctype`. Упакованный Server 7 запускался в `scratch` без системного PHP и динамических библиотек; проверены HTTP-запросы двумя worker-ами, HTTPS с временным сертификатом и штатное завершение по SIGINT. Хеши артефактов и детали запуска приведены в [отчёте репозитория](https://github.com/localzet/Packager/blob/main/docs/compatibility-spike.ru.md).
+
+Этот smoke относится к указанному toolchain и снимку исходников. Он не подтверждает универсальную совместимость всех приложений или среды production.
+
+## Локальные тесты
+
+```sh
+composer validate --strict
+composer run lint
+composer run test
+composer audit
+```
+
+Packager tests проверяют manifest, создание и запуск тестового PHAR, traversal rejection, signatures/SBOM и лицензионный клиент на локальной HTTPS fixture. Они не заменяют сборку конкретного приложения с его production-графом и запуск бинарника на каждой целевой ОС.
+
+## Не закрытые release gates
+
+- Только `linux-x86_64`; ARM64 не подтверждён.
+- Не проверены воспроизводимые сборки и независимое сравнение артефактов.
+- Не проверены production-сертификаты, staging/production activation и KMS signing.
+- Нет независимого verifier и attestations происхождения сборки.
+- SBOM проверяется по JSON Schema, но семантическая проверка SPDX и подтверждение лицензий сторонних пакетов не автоматизированы.
+- Исходники PHP можно извлечь из PHAR.
+
+До закрытия этих пунктов считайте Packager прототипом и не выпускайте на его основе лицензируемые production-бинарники.

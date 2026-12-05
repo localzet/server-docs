@@ -1,0 +1,42 @@
+export const pageTitle = 'Использование Triangle MultiConnect'
+export const description = 'Lifecycle callbacks, UID/groups, локальные отправки и адаптер Cluster.'
+
+# Использование и API
+
+## Жизненный цикл
+
+`GatewayServer` предоставляет защищённые callbacks:
+
+- `onClientConnect(string $id, ConnectionInterface $connection)` после регистрации соединения;
+- `onClientMessage(string $id, ConnectionInterface $connection, mixed $message)` для входящего сообщения;
+- `onClientClose(string $id, ConnectionInterface $connection)` после удаления записи.
+
+ID генерируется случайным 16-байтовым значением в hex. Повторная регистрация того же объекта сохраняет ID. `connections()` возвращает принадлежащий этому handler объект `ConnectionManager`.
+
+## UID и группы
+
+```php
+$manager = $this->connections();
+$manager->bindUid($connection, 'user-42');
+$manager->joinGroup($connection, 'room-7');
+
+$manager->sendToUid('user-42', ['event' => 'notice']);
+$manager->sendToGroup('room-7', ['event' => 'message']);
+$manager->sendToAll(['event' => 'maintenance']);
+```
+
+`ConnectionManager` также предоставляет `idOf()`, `get()`, `unbindUid()`, `leaveGroup()` и `sendToClient()`. Отправки UID/group/all возвращают число успешных вызовов `send()` в этом процессе; отправка одному ID возвращает `bool`. Bind/join требуют зарегистрированное соединение; пустые после trim UID/group вызывают `InvalidArgumentException`. Закрытие соединения удаляет его UID и групповые связи.
+
+## Распределённая доставка через Cluster
+
+Установите `localzet/cluster` как отдельную зависимость и настройте его Register, Gateway и Business процессы с согласованными сетевыми параметрами и секретом. Затем адаптер делегирует публичному клиенту Cluster:
+
+```php
+use Triangle\MultiConnect\ClusterConnectionManager;
+
+$cluster = new ClusterConnectionManager();
+$cluster->sendToUid('user-42', ['event' => 'notice']);
+$cluster->sendToGroup('room-7', ['event' => 'message']);
+```
+
+Адаптер передаёт методы send/bind/unbind/join/leave в `localzet\Cluster\Client`. Вызов `sendToClient()` возвращает результат Cluster, `sendToGroup()` сохраняет его nullable bool, а `sendToUid()` и `sendToAll()` ничего не возвращают. Эти результаты не являются подтверждением прочтения сообщения клиентом.

@@ -1,43 +1,37 @@
 export const pageTitle = 'Install Triangle Engine 9'
-export const description = 'Install Triangle Engine 9.0.0 and Localzet Server 7.1 with Composer, check the PHP platform, and choose an HTTP or WebSocket adapter.'
+export const description = 'Install Triangle Engine 9.0.1 with Localzet Server 7 and choose one compatible HTTP or WebSocket adapter.'
 
-# Install
+# Installation
 
-## Install compatible packages
+## Install the compatible runtime
 
-For a new Engine 9 application on Server 7.1, run:
+For a new Engine 9 application using Server 7, install both packages together:
 
-~~~sh
+```sh
 composer require localzet/server:^7.1 triangle/engine:^9.0
 composer show triangle/engine
 composer show localzet/server
 composer check-platform-reqs
-~~~
+```
 
 For an HTTP application, add Engine HTTP:
 
-~~~sh
+```sh
 composer require triangle/engine-http:^3.0
-~~~
+```
 
 For a WebSocket application, add Engine WS:
 
-~~~sh
+```sh
 composer require triangle/engine-ws:^2.0
-~~~
+```
 
-Engine HTTP and Engine WS declare a mutual Composer conflict. Choose one adapter per application. Complete listener setup and first-request examples are available in the [Engine HTTP guide](/projects/engine-http/en/install) and the [Engine WS guide](/projects/engine-ws/en/install).
+Engine HTTP and Engine WS declare a Composer conflict. Choose one adapter per application. Review its own compatibility page before relying on behavior outside the shared Engine API.
 
-## Verify the installation
+## Verify the install
 
-~~~sh
-composer show localzet/server
-composer show triangle/engine
-composer check-platform-reqs
-~~~
-
-After adding an adapter, check its version and run the application's integration tests. A successful Composer resolution checks dependency constraints; it does not verify the application's listener configuration or runtime behavior.
+Composer resolving a graph confirms that the package constraints agree; it does not prove that the application's listener or handler is configured correctly. Run the package checks and the application's integration tests after installation.
 
 ## Upgrade from Engine 8
 
-Engine 8.1.11 targets Server 4. Engine 9 targets Server 7.1 and changes global helper behavior. Read the [compatibility table](/projects/engine/en/compatibility), then change the Engine and Server major versions together in a test branch.
+Engine 8.1.11 targets Server 4. Engine 9 targets Server 7.1+ and changes the behavior of global response helpers. Update Engine and Server together in a test branch, then follow the [compatibility guide](/projects/engine/en/compatibility).

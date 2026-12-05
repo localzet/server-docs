@@ -1,0 +1,24 @@
+export const pageTitle = 'Localzet Console'
+export const description = 'Localzet Console documentation: PHP CLI applications built on Symfony Console, with an opt-in Laravel command bridge and Unicode-aware terminal tools.'
+
+# Localzet Console
+
+Localzet Console is a PHP library for command-line applications. It keeps Symfony Console as the default application API and lets an application explicitly register Laravel Artisan commands when it already owns a bootstrapped Illuminate container.
+
+The current release is [`2.3.1`](https://github.com/localzet/Console/tree/v2.3.1). It requires PHP 8.4.1+, Symfony Console `^8.1.10`, and Illuminate Console `^13.39`. Install it with Composer:
+
+```sh
+composer require localzet/console:^2.3
+```
+
+Release 2.3.0 added a full-screen Localzet Server status dashboard while retaining one-shot JSON output for scripts and monitoring. Version 2.3.1 fixes the global help option with Symfony Console 8.2 and remains compatible with Symfony Console 8.1.
+
+## Features
+
+- Symfony Console application with local command discovery.
+- Explicit registration of Illuminate commands with an existing application container.
+- UTF-8-aware terminal width, safe ANSI clipping, and control-sequence cleanup.
+- Bounded pseudographic dashboard panels for metrics and status indicators.
+- Optional full-screen `/dev/tty` rendering for interactive Unix terminals.
+
+Start with [installation and commands](/projects/console/en/start), then read the [Laravel bridge and TUI API](/projects/console/en/reference). Russian: [обзор](/projects/console), [установка и команды](/projects/console/start), [Laravel bridge и TUI API](/projects/console/reference).

@@ -1,0 +1,13 @@
+export const pageTitle = 'Install Triangle Pusher'
+export const description =
+  'Publication status, requirements, and configuration preparation.'
+
+# Install Triangle Pusher
+
+The `triangle/pusher` package is not yet published for installation from Packagist. Do not treat `composer require triangle/pusher` as an available installation instruction or the package as a stable release. After publication, verify the Packagist listing, GitHub repository visibility, tag, Composer manifest, and resolved dependencies.
+
+The source `composer.json` specifies PHP `^8.1`, `triangle/engine:^9.0`, and `triangle/router:^2.0`. These describe the checkout and may change before publication. Composer and the PHP extensions required by the selected Triangle Engine and PHPUnit versions are needed for development checks.
+
+The plugin config defaults to `enable` off and listener `tcp://127.0.0.1:3131`; the app key and secret come from the process environment. Put real credentials in the host application's secret store. Do not place the secret in source files, client bundles, or logs. Enable the plugin only after configuring application authorization and the network boundary.
+
+After a release is announced, inspect that release's manifest and resolve dependencies in the target application. A local checkout or passing tests do not establish that a published package is available.

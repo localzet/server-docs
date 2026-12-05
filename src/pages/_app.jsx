@@ -17,11 +17,14 @@ const CLUSTER_TITLE = 'Localzet Cluster — документация'
 const CLUSTER_DESCRIPTION = 'Документация Localzet Cluster: распределённая архитектура Gateway/Business Worker для приложений на PHP, регистрация узлов и маршрутизация клиентских соединений.'
 const BILINGUAL_PROJECTS = new Set([
     'media',
+    'packager',
     'triangle-console',
     'triangle-cron',
     'triangle-database',
     'triangle-events',
     'triangle-middleware',
+    'multiconnect',
+    'pusher',
     'triangle-oauth',
     'triangle-router',
     'triangle-session',
@@ -79,7 +82,7 @@ const RELATED_PROJECTS = {
         'Localzet Console',
         'PHP command-line application library based on Symfony Console, with an opt-in Laravel command bridge and Unicode-safe terminal interfaces.',
         'https://github.com/localzet/Console',
-        'Stable release 2.3.0 requires PHP 8.4.1+.',
+        'Stable release 2.3.1 requires PHP 8.4.1+.',
         [
             'Build CLI applications with Symfony Console APIs',
             'Register Laravel commands explicitly with an existing application container',
@@ -135,6 +138,29 @@ const RELATED_PROJECTS = {
         'Stable release 2.0.3 targets Triangle Engine 9.',
         ['Register request and response middleware', 'Control middleware order and scope', 'Integrate middleware with routed requests'],
     ],
+    multiconnect: [
+        'Triangle MultiConnect',
+        'Process-local connection registry and Localzet Server handler for long-lived TCP/WebSocket services, with an optional Localzet Cluster adapter.',
+        'https://github.com/Triangle-org/triangle-plugin-multiconnect',
+        'Current source requires PHP 8.1+ and Localzet Server 7. No published tag or release was confirmed from the inspected source.',
+        [
+            'Register connection IDs and clean up UID/group membership on close',
+            'Route TCP/WebSocket connection lifecycle and messages through GatewayServer hooks',
+            'Delegate distributed sends to the optional Localzet Cluster client API',
+        ],
+    ],
+    pusher: [
+        'Triangle Pusher',
+        'Single-process realtime server implementing a tested subset of Pusher Channels WebSocket protocol v7 and a signed HTTP event trigger API.',
+        'https://github.com/Triangle-org/triangle-plugin-pusher',
+        'Current source targets PHP 8.1+, Triangle Engine 9, and Router 2. The package is not yet published on Packagist.',
+        [
+            'Accept Pusher Channels WebSocket protocol v7 connections',
+            'Authorize private and presence channel subscriptions through the host application',
+            'Publish signed events through the HTTP trigger endpoint',
+            'Keep subscription state in one process with bounded connections and message sizes',
+        ],
+    ],
     'triangle-cron': [
         'Triangle Cron',
         'Scheduled job integration for Triangle applications. The published package remains on Engine 8; Engine 9 work is an untagged preview.',
@@ -167,7 +193,7 @@ const RELATED_PROJECTS = {
         'Triangle Engine',
         'PHP application engine for Triangle with request handling, routing integration, service lifecycle, and runtime helpers.',
         'https://github.com/Triangle-org/Engine',
-        'Stable release 9.0.0 for Localzet Server 7.1+.',
+        'Stable release 9.0.1 for Localzet Server 7.1+.',
         [
             'PHP application engine for Triangle projects',
             'Request, response, context, bootstrap, and service-container integration',
@@ -206,6 +232,17 @@ const RELATED_PROJECTS = {
     storage: ['Localzet Storage', 'Client/server shared in-memory store for Localzet Server. Object deserialization is disabled by default.', 'https://github.com/localzet/Storage', 'Stable release 2.0.1.'],
     tunnel: ['Localzet Tunnel', 'Client/server messaging channel for Localzet Server processes.', 'https://github.com/localzet/Tunnel', 'Stable release 4.0.2.'],
     noter: ['Noter', 'Command-line utility for sending notes to an HTTP receiver; it uses Localzet HTTP Client transitively.', 'https://github.com/localzet/Noter', 'Stable release 0.1.14 requires PHP 8.4.1+.'],
+    packager: [
+        'Localzet Packager',
+        'Development-stage CLI for building Linux x86-64 standalone executables for Localzet Server and Triangle applications with static-php-cli.',
+        'https://github.com/localzet/Packager',
+        'No stable release. Production activation service, ARM64, reproducible builds, and independent artifact verification remain unverified.',
+        [
+            'Validate a JSON manifest and the locked production Composer graph',
+            'Package application files as PHAR and combine them with a prepared micro.sfx runtime',
+            'Generate build metadata and SPDX SBOM; sign and verify release bundles with Ed25519',
+        ],
+    ],
     media: [
         'Triangle Media',
         'Image upload and processing plugin for Triangle Engine 9: validates local files and public HTTP(S) URLs, converts images, applies bounded transformations, and stores metadata through host adapters.',

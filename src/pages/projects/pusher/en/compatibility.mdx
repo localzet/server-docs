@@ -1,0 +1,13 @@
+export const pageTitle = 'Triangle Pusher compatibility and checks'
+export const description =
+  'The tested Pusher Channels subset and the limits of available evidence.'
+
+# Compatibility and checks
+
+The implementation accepts the WebSocket endpoint `/app/{app_key}` only with `protocol=7`, handles text frames, ping/pong, subscribe and unsubscribe, public/private/presence channels, and signed `POST /apps/{app_id}/events`. Presence snapshots and member join/leave events are implemented. Integration tests also cover client events, invalid signatures, malformed endpoints, oversized payloads, and test process cleanup.
+
+The source repository declares `composer lint` and `composer test`; the integration scenario requires `proc_open` and `pcntl`. These checks do not prove compatibility with every Pusher SDK, full protocol conformance, production readiness, or load behavior.
+
+Encrypted/cache channels, user sign-in, an application auth route, webhooks, batch publishing, and other Pusher APIs are not implemented. For a particular application, verify the SDK options in use, TLS/Origin, and application authorization on the target configuration. After publication, also recheck the dependency constraints for the selected release: installation is not available yet.
+
+Compare behavior with the primary documentation: [Pusher WebSocket protocol](https://pusher.com/docs/channels/library_auth_reference/pusher-websockets-protocol/), [authentication signatures](https://pusher.com/docs/channels/library_auth_reference/auth-signatures/), and [HTTP API](https://pusher.com/docs/channels/server_api/http-api/).
