@@ -16,11 +16,11 @@ $server->count = 4;
 Server::runAll();
 ```
 
-Конструктор: `new Server(?string $socketName = null, array $socketContext = [])`. Тип URI выбирает TCP/UDP/HTTP/HTTPS/HTTP2/WebSocket transport. `h2://` требует необязательное `localzet_http2` расширение; TLS параметры передаются как PHP stream context. Проверьте их на целевом runtime.
+Конструктор: `new Server(?string $socketName = null, array $socketContext = [])`. `http://` обслуживает HTTP/1.1 и может принимать h2c prior knowledge при наличии `localzet_http2`. `https://` обслуживает HTTP/1.1, согласует HTTP/2 через ALPN и поднимает HTTP/3 через UDP, если загружены соответствующие расширения. TLS параметры передаются как PHP stream context. Проверьте их на целевом runtime.
 
 ## HTTP/2 callback
 
-На listener-е `h2://` callback `onMessage` получает `Http2Request` для каждого завершённого потока. Тело запроса буферизовано целиком; ответ отправляется в тот же поток через `respond()`:
+На listener-е `https://` callback `onMessage` получает `Http2Request` для каждого завершённого HTTP/2 потока. На одном listener-е HTTP/1.1 и HTTP/3 используют собственные типы запроса. Тело запроса буферизовано целиком; ответ отправляется в тот же HTTP/2 поток через `respond()`:
 
 ```php
 use localzet\Server\Connection\TcpConnection;
