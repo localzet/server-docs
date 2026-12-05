@@ -49,6 +49,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://server.localzet.com/current/http3</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://server.localzet.com/current/operations</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>

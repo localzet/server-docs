@@ -6,13 +6,14 @@
 
 - Official documentation: https://server.localzet.com/
 - Source repository: https://github.com/localzet/Server
-- Current stable release: Localzet Server 7.2.3. Its incremental HTTP parser bounds memory use and multipart requests are limited to 1,024 parts by default. The TLS `onConnect` callback runs only after a successful handshake; plain TCP behavior is unchanged. HTTP and WebSocket codecs close a TLS connection when ALPN selects anything other than `http/1.1`; HTTP/2 is not implemented. Integration coverage includes trusted, missing, and untrusted client certificates. Check the installed Composer version before using examples in an application.
+- Current stable release: Localzet Server 7.3.0. The released package has HTTP/1.x and an opt-in TLS HTTP/2 listener (`h2://`) using the optional native nghttp2 extension. The current source branch adds a unified `https://` listener for HTTP/1.1 and HTTP/2 over TLS/ALPN plus HTTP/3 over QUIC/UDP on the same address and port; optional native extensions `localzet_http2` and `localzet_http3` enable those protocols. HTTPS responses advertise HTTP/3 with `Alt-Svc`; if UDP is unavailable, TCP HTTP continues. These source changes are not yet in the stable Composer release. A separate plain `http://` listener remains available without TLS for private backends such as Traefik, serving HTTP/1.1 and optional h2c prior knowledge. Check the installed Composer version and loaded extensions before using source-branch features.
 - License: AGPL-3.0-or-later.
 - Runtime requirement: PHP 8.1 or newer with ext-json and ext-ctype. Unix multiprocess supervision requires pcntl and posix.
 
 ## Capabilities
 
 - HTTP/1.x over PHP streams, including TLS configuration, mutual TLS client-certificate checks, streaming file responses, and Server-Sent Events.
+- Optional HTTP/2 and HTTP/3 on the shared HTTPS listener in the current source branch, plus plaintext HTTP/1.1 and optional h2c on `http://` for internal proxy backends.
 - WebSocket, raw TCP, UDP, and an interface for application-defined protocols and message framing.
 - Selectable event loop backends, worker lifecycle commands, graceful shutdown, reload, and supported Unix hot upgrade.
 - HTTP/1.x reverse proxy and raw TCP proxy components with upstream pooling.
@@ -25,7 +26,8 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 
 ## Important limits
 
-- The runtime does not implement HTTP/2, HTTP/3, QUIC, or gRPC. ALPN does not activate unsupported protocols; HTTP and WebSocket codecs close TLS connections negotiated to protocols other than `http/1.1`.
+- HTTP/3 requires TLS 1.3 and QUIC/UDP. One worker owns QUIC state per listener while other workers can handle TCP HTTP. Wildcard binds are supported; request and response bodies are buffered. Address migration, 0-RTT, gRPC, WebTransport, and WebSocket over HTTP/3 are not supported. SNI certificate maps disable automatic HTTP/3 until certificate selection is implemented in the native endpoint.
+- HTTP/2 and HTTP/3 require their optional native extensions; adding ALPN values alone does not install protocol support. HTTP/3 is discovered through `Alt-Svc` and uses UDP on the same port as HTTPS/TCP.
 - It does not provide application authentication, authorization, rate limiting, service discovery, or API management.
 - Performance depends on the application and deployment environment; the project does not publish universal throughput or connection-capacity guarantees.
 - Examples in the current handbook describe the current source tree. Verify package version and API compatibility before upgrading an existing application.
@@ -38,6 +40,7 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 - [Processes and runtime commands](https://server.localzet.com/current/runtime)
 - [Event loops and timers](https://server.localzet.com/current/event-loops)
 - [Protocols and message framing](https://server.localzet.com/current/protocols)
+- [HTTP/3 and QUIC setup, API, and limits](https://server.localzet.com/current/http3)
 - [Custom TCP framing example](https://server.localzet.com/current/custom-protocols)
 - [HTTP, responses, files, and SSE](https://server.localzet.com/current/http)
 - [Sessions](https://server.localzet.com/current/sessions)

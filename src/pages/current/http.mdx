@@ -1,9 +1,9 @@
 export const pageTitle = 'HTTP, запросы и ответы'
-export const description = 'HTTP/1.x API Localzet Server: разбор запросов, отправка ответов, потоковая отдача файлов, SSE и защита framing.'
+export const description = 'HTTP/1.1 API Localzet Server: обработка запросов, ответы, streaming файлов и SSE; HTTP/2 и HTTP/3 работают на общем HTTPS listener-е.'
 
 # HTTP, запросы и ответы
 
-HTTP listener (`http://` или `https://`) реализует HTTP/1.x. `onMessage` получает `TcpConnection` и объект `Request`. TCP pipelining и keep-alive обрабатывает транспортный слой; ошибки framing не передаются приложению как обычный запрос.
+HTTP listener (`http://` или `https://`) всегда поддерживает HTTP/1.1. На `https://` ALPN дополнительно согласует HTTP/2 при загруженном `localzet_http2`; HTTP/3 подключается через QUIC/UDP при загруженном `localzet_http3`. Каждый HTTP вариант передаёт своему callback-у соответствующий тип запроса, описанный в [справочнике протоколов](/current/protocols). На обычном `http://` доступен HTTP/1.1 и, опционально, h2c prior knowledge. TCP pipelining и keep-alive обрабатывает транспортный слой; ошибки framing не передаются приложению как обычный запрос.
 
 ## Пример обработчика
 
