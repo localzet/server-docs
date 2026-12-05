@@ -1,5 +1,5 @@
 export const pageTitle = 'Протоколы и framing Server 7'
-export const description = 'HTTP/1.x, TLS и mTLS, WebSocket, TCP, UDP и пользовательский framing в Localzet Server 7; HTTP/2, gRPC, QUIC и HTTP/3 пока не реализованы.'
+export const description = 'HTTP/1.x, опциональный HTTP/2 через TLS и nghttp2, mTLS, WebSocket, TCP и UDP в Localzet Server 7.3; границы, настройка и framing.'
 
 # Протоколы и границы сообщений
 
@@ -11,6 +11,7 @@ TCP переносит поток байтов и сам по себе не со
 | `udp://host:port` | Datagram-сообщения |
 | `http://host:port` | HTTP/1.x |
 | `https://host:port` | HTTP/1.x поверх TLS stream context |
+| `h2://host:port` | HTTP/2 поверх TLS; требуется нативное расширение nghttp2 |
 | `websocket://host:port` | WebSocket поверх HTTP Upgrade |
 
 ## Что поддерживается
@@ -21,13 +22,31 @@ TCP переносит поток байтов и сам по себе не со
 | HTTPS и mTLS | Реализованы | TLS поверх PHP streams; клиентский сертификат проверяется до callback-а, сопоставление сертификата с пользователем остаётся приложению |
 | WebSocket | Реализован | HTTP Upgrade и WebSocket frames |
 | TCP и UDP | Реализованы | TCP передаёт поток байтов; приложению нужно выбрать framing. UDP передаёт datagram-ы |
-| HTTP/2 | Не реализован | `h2` в ALPN не включает этот протокол; TLS-соединение закрывается, если клиент согласовал неподдерживаемый протокол |
+| HTTP/2 | Реализован как opt-in | Отдельный `h2://` TLS listener и расширение `localzet_http2`; обычные HTTP(S) и WebSocket listeners остаются HTTP/1.x |
 | gRPC | Не реализован | Встроенных gRPC transport, HTTP mapping и Protobuf tooling нет |
 | QUIC и HTTP/3 | Не реализованы | В проекте нет QUIC transport и HTTP/3 listener-а |
 
+### TLS HTTP/2
+
+HTTP/2 включается отдельным `h2://` listener-ом. Скомпилируйте необязательное расширение `localzet_http2` с nghttp2 для той же версии PHP, затем задайте TLS-сертификат и ключ. Обычные `https://` и `wss://` сохраняют HTTP/1.x; добавление `h2` в их список ALPN не переключает кодек.
+
+```php
+use localzet\Server;
+use localzet\Server\Connection\TcpConnection;
+use localzet\Server\Protocols\Http2Request;
+
+$server = new Server('h2://0.0.0.0:8443');
+$server->onMessage = static function (TcpConnection $connection, Http2Request $request): void {
+    $request->respond(200, ['content-type' => 'text/plain; charset=utf-8'], 'ok');
+};
+Server::runAll();
+```
+
+Listener использует те же TLS-параметры, что и остальные secure listeners. Укажите `LOCALZET_SSL_CERT` и `LOCALZET_SSL_CERT_KEY` либо эквивалентный PHP stream context. Расширение буферизует полные тела запросов и ответов; потоковые тела, CONNECT-туннели, gRPC, WebSocket поверх HTTP/2, server push и graceful GOAWAY пока отсутствуют. Руководство по сборке и проверки приведены в [документации нативного расширения](https://github.com/localzet/Server/tree/v7.3.0/ext/http2).
+
 TLS требует корректных сертификата и ключа в stream context или завершения TLS на доверенном reverse proxy. На TLS listener можно включить взаимную проверку клиентских сертификатов через `LOCALZET_SSL_VERIFY_PEER=true` и CA-файл `LOCALZET_SSL_CAFILE`; см. [модель безопасности](/current/security).
 
-`ProtocolInterface` задаёт framing сообщений в текущем потоке соединения. Сам по себе он не добавляет multiplexing, flow control или отдельные HTTP/2/QUIC transport-ы. Будущая реализация нового transport-а должна пройти тесты совместимости с независимыми клиентами, некорректных и частичных кадров, resource limits, graceful shutdown, TLS identity и нагрузочную проверку; наличие API или теста parser-а не считается поддержкой протокола.
+`ProtocolInterface` задаёт framing сообщений в текущем потоке соединения. Сам по себе он не добавляет multiplexing, flow control или отдельные transport-ы. Поддержка HTTP/2 реализована отдельно и включается только через `h2://`; наличие собственного TCP-протокола не включает HTTP/2, QUIC или HTTP/3.
 
 ## Пользовательский TCP-протокол
 

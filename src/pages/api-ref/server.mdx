@@ -1,4 +1,4 @@
-export const pageTitle = 'API: Server 7.2.3'
+export const pageTitle = 'API: Server 7.3.0'
 export const description = 'Справочник класса localzet\\Server: listener-ы, callbacks, параметры worker-ов и lifecycle API.'
 
 # API: `localzet\Server`
@@ -16,7 +16,22 @@ $server->count = 4;
 Server::runAll();
 ```
 
-Конструктор: `new Server(?string $socketName = null, array $socketContext = [])`. Тип URI выбирает TCP/UDP/HTTP/HTTPS/WebSocket transport. TLS параметры передаются как PHP stream context; проверьте их на целевом runtime.
+Конструктор: `new Server(?string $socketName = null, array $socketContext = [])`. Тип URI выбирает TCP/UDP/HTTP/HTTPS/HTTP2/WebSocket transport. `h2://` требует необязательное `localzet_http2` расширение; TLS параметры передаются как PHP stream context. Проверьте их на целевом runtime.
+
+## HTTP/2 callback
+
+На listener-е `h2://` callback `onMessage` получает `Http2Request` для каждого завершённого потока. Тело запроса буферизовано целиком; ответ отправляется в тот же поток через `respond()`:
+
+```php
+use localzet\Server\Connection\TcpConnection;
+use localzet\Server\Protocols\Http2Request;
+
+$server->onMessage = static function (TcpConnection $connection, Http2Request $request): void {
+    $request->respond(200, ['content-type' => 'text/plain'], 'ok');
+};
+```
+
+`Http2Request` содержит `streamId`, `method`, `scheme`, `authority`, `path`, `headers`, `trailers` и `body`. Поля заголовков представлены массивами, чтобы сохранять повторяющиеся значения. `respond(int $status, array $headers = [], string $body = ''): bool` отправляет буферизованный ответ; его можно вызвать позже из другого callback-а, пока поток ответа остаётся открытым. Настройка расширения и ограничения описаны в [руководстве по протоколам](/current/protocols).
 
 `runAll()` запускает все зарегистрированные instances и блокирует текущий процесс. В CLI режиме management commands следует вызывать из того же entry file после создания нужных серверов.
 
