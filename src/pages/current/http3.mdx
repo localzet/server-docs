@@ -1,0 +1,107 @@
+export const pageTitle = 'HTTP/3 и QUIC в Localzet Server'
+export const description = 'Настройка опционального HTTP/3 в Localzet Server: QUIC, TLS 1.3, native PHP extension, h3:// listener, API запросов, лимиты и ограничения.'
+export const keywords = 'Localzet Server HTTP/3, PHP HTTP/3 server, QUIC PHP, ngtcp2 nghttp3, h3 listener, TLS 1.3'
+
+# HTTP/3 и QUIC
+
+HTTP/3 в текущей ветке подключается отдельно и пока не входит в опубликованный стабильный Composer-релиз. Это нативный opt-in transport на ngtcp2, nghttp3/QPACK и GnuTLS. Библиотека Composer сама не устанавливает и не собирает C-расширение.
+
+## Требования
+
+- PHP 8.1+ с dev headers и `phpize`.
+- C-компилятор, `make` и `pkg-config`.
+- ngtcp2 1.11+, nghttp3 1.8+, ngtcp2 GnuTLS crypto backend и GnuTLS 3.8+.
+- Сертификат PEM и соответствующий приватный ключ.
+- HTTP/3-capable client для сквозной проверки, например `curl --http3-only`.
+
+Версии и установка системных пакетов зависят от дистрибутива. Соберите расширение из исходников Server:
+
+```sh
+cd ext/http3
+phpize
+./configure --enable-localzet-http3
+make -j
+make install
+```
+
+Включите `localzet_http3` в конфигурации PHP, которая запускает сервер, и проверьте `php --ri localzet_http3`. HTTP/1.x и HTTP/2 от этого расширения не зависят. Полная сборка в закреплённом Docker-образе вместе с реальным HTTP/3 обменом запускается так:
+
+```sh
+sh tests/ext_http3/build-and-test.sh
+```
+
+## Listener и обработчик
+
+Используйте конкретный IP-адрес интерфейса. Wildcard-адреса `0.0.0.0` и `::` в этой версии не поддерживаются.
+
+```php
+<?php
+
+use localzet\Server;
+use localzet\Server\Connection\Http3Connection;
+use localzet\Server\Protocols\Http3Request;
+
+require __DIR__ . '/vendor/autoload.php';
+
+$server = new Server('h3://127.0.0.1:8443');
+$server->onMessage = static function (Http3Connection $connection, Http3Request $request): void {
+    $request->respond(
+        200,
+        ['content-type' => 'text/plain; charset=utf-8'],
+        $request->method . ' ' . $request->path,
+    );
+};
+
+Server::runAll();
+```
+
+Перед запуском задайте сертификат и ключ переменными, которые использует TLS-конфигурация Server:
+
+```sh
+export LOCALZET_SSL_CERT=/etc/ssl/localzet/fullchain.pem
+export LOCALZET_SSL_CERT_KEY=/etc/ssl/localzet/private-key.pem
+php server.php start
+```
+
+Если сертификат также содержит приватный ключ, `LOCALZET_SSL_CERT_KEY` можно не задавать. Для зашифрованного ключа доступна переменная `LOCALZET_SSL_CERT_PASS`. Ограничьте чтение приватного ключа учётной записью сервиса и откройте для listener-а UDP-порт, а не только TCP.
+
+Проверяйте сервер клиентом с поддержкой HTTP/3:
+
+```sh
+curl --http3-only --insecure https://127.0.0.1:8443/
+```
+
+`--insecure` допустим только для локального теста с тестовым сертификатом; для публичного сервера используйте сертификат доверенного центра и обычную проверку имени узла.
+
+## Контракт запроса и ответа
+
+`onMessage` получает `Http3Connection` и полностью собранный `Http3Request`. Запрос содержит:
+
+- `streamId`, `method`, `scheme`, `authority` и `path`;
+- `headers` и `trailers`, где каждому имени соответствует список строк;
+- `body` как строку после получения всего тела.
+
+`$request->respond($status, $headers, $body)` отправляет один итоговый ответ. Допускаются статусы 200–599, имена заголовков должны быть валидными, а их значения — строками или списками строк. Ответное тело передаётся строкой; потоковая выдача не реализована. Код приложения должен учитывать повторяющиеся заголовки и не предполагать, что все они представлены одним значением.
+
+События подключения и завершения соединения доступны через обычные callback-и `onConnect` и `onClose`. HTTP/3 соединение соответствует QUIC-соединению; HTTP-запросы multiplex-ятся по stream ID и приходят через `onMessage`.
+
+## Ограничения этой версии
+
+| Область | Поведение |
+|---|---|
+| Процессы | Ровно один worker на listener (`count = 1`); QUIC CID-aware распределение по workers отсутствует |
+| Сеть | Требуется конкретный локальный IP; wildcard bind не поддержан. При смене адреса клиент должен переподключиться |
+| TLS | Только TLS 1.3 и ALPN `h3`; 0-RTT и возобновление сессии отключены |
+| Тела | Полная буферизация тела запроса и ответа с конечными лимитами; streaming bodies отсутствуют |
+| Протоколы | gRPC, WebTransport, WebSocket поверх HTTP/3, CONNECT и автоматическое объявление `Alt-Svc` не реализованы |
+| Область публикации | Функция присутствует в исходниках этой ветки, но пока не входит в стабильный пакет на Packagist |
+
+Расширение ограничивает число соединений, незавершённых handshake, потоков, объём заголовков и тел, общий буфер и выходную очередь. Значения и жёсткие пределы приведены в [README нативного расширения](https://github.com/localzet/Server/tree/main/ext/http3). Подбирайте лимиты под приложение и ресурсы процесса; встроенные значения не являются универсальной production-политикой.
+
+## Совместимость и безопасность
+
+HTTP/3 не включается на `https://`/`wss://` и не активируется добавлением `h3` в ALPN TCP listener-а: используется отдельный UDP listener. HTTP/1.x и HTTP/2 сохраняют собственные реализации и настройки. Gateway Server не является HTTP/3 ingress и не проксирует HTTP/3.
+
+QUIC обрабатывает защита от усиления трафика до подтверждения адреса; endpoint также ограничивает half-open и активные соединения. Эти меры не заменяют сетевые ACL, мониторинг, ограничения на edge и тестирование под ожидаемой нагрузкой. В текущей реализации отсутствуют миграция QUIC пути, многопроцессная маршрутизация по CID и потоковое управление телами. Проверяйте поддержку конкретного клиента и ОС в своей deployment-среде.
+
+Подробнее о транспортных границах см. [справочник протоколов](/current/protocols), о мерах приложения — [модель безопасности](/current/security), о сборке — [README расширения в репозитории](https://github.com/localzet/Server/tree/main/ext/http3).
