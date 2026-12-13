@@ -24,11 +24,6 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://server.localzet.com/current/compatibility</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://server.localzet.com/current/custom-protocols</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -40,6 +35,11 @@
   </url>
   <url>
     <loc>https://server.localzet.com/current/gateway</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/current/grpc</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -60,6 +60,11 @@
   </url>
   <url>
     <loc>https://server.localzet.com/current/protocols</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://server.localzet.com/current/requirements</loc>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>

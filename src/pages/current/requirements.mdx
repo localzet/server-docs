@@ -1,0 +1,58 @@
+export const pageTitle = 'Требования и расширения'
+export const description = 'Требования Localzet Server к PHP, платформе и необязательным расширениям HTTP/2 и HTTP/3; команды установки и проверки возможностей.'
+
+# Требования и расширения
+
+## Среда выполнения
+
+- PHP CLI 8.1 или новее.
+- Обязательные PHP extensions: `ext-json` и `ext-ctype`.
+- Composer — для установки пакета.
+- Unix `pcntl` и `posix` — для supervisor и нескольких worker-процессов.
+- Windows поддерживает однопроцессный режим; он не входит в основную Linux CI-матрицу.
+
+Установите библиотеку в приложение:
+
+```sh
+composer require localzet/server:^7.6
+```
+
+Для полной информации о выбранном наборе зависимостей используйте `composer show localzet/server` и проверяйте `composer.lock` приложения.
+
+## Event loop
+
+На Unix Server выбирает доступный event loop из установленных backend-ов; встроенный `Select` остаётся переносимым вариантом. Можно явно выбрать поддерживаемый backend, если приложению важны конкретные возможности. Состав текущего окружения показывает команда:
+
+```sh
+php server.php capabilities --json
+```
+
+## HTTP/2
+
+HTTP/2 доступен через необязательное расширение `localzet_http2`, собранное для той же версии PHP и ABI, что запускает Server. Для сборки нужны PHP development headers, `phpize`, C compiler, `pkg-config` и nghttp2 1.41 или новее.
+
+```sh
+cd ext/http2
+phpize
+./configure --enable-localzet-http2
+make
+```
+
+## HTTP/3 и QUIC
+
+HTTP/3 доступен через необязательное расширение `localzet_http3`; ему нужны PHP development headers и совместимые ngtcp2, nghttp3 и GnuTLS. Точные минимальные версии и платформенные зависимости указаны в [README расширения HTTP/3](https://github.com/localzet/Server/blob/main/ext/http3/README.md).
+
+HTTP/3 использует UDP на том же адресе и порту, что и HTTPS listener. В firewall и сетевой политике должны быть разрешены TCP и UDP. QUIC требует TLS 1.3. Автоматический HTTP/3 endpoint активируется только при доступном расширении и поддерживаемой TLS-конфигурации; проверьте сообщения запуска и `capabilities --json`.
+
+## Проверка установки
+
+```sh
+php -v
+php -m
+php server.php capabilities --json
+composer check
+```
+
+Core runtime и native extensions проверяются раздельно. Наличие пакета PHP не собирает нативные модули автоматически; после установки расширения перезапустите процесс и проверьте `extension_loaded()` или capability report.
+
+Для примера работающего listener-а перейдите к [установке и первому серверу](/current/start), для сетевых деталей — к [руководству по протоколам](/current/protocols).

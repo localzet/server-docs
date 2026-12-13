@@ -6,14 +6,16 @@
 
 - Official documentation: https://server.localzet.com/
 - Source repository: https://github.com/localzet/Server
-- Current stable release: Localzet Server 7.3.0. The released package has HTTP/1.x and an opt-in TLS HTTP/2 listener (`h2://`) using the optional native nghttp2 extension. The current source branch adds a unified `https://` listener for HTTP/1.1 and HTTP/2 over TLS/ALPN plus HTTP/3 over QUIC/UDP on the same address and port; optional native extensions `localzet_http2` and `localzet_http3` enable those protocols. HTTPS responses advertise HTTP/3 with `Alt-Svc`; if UDP is unavailable, TCP HTTP continues. These source changes are not yet in the stable Composer release. A separate plain `http://` listener remains available without TLS for private backends such as Traefik, serving HTTP/1.1 and optional h2c prior knowledge. Check the installed Composer version and loaded extensions before using source-branch features.
+- Current Server release: 7.6.0. One HTTPS listener negotiates HTTP/1.1 and optional HTTP/2 over TCP and optional HTTP/3 over QUIC/UDP on the same address and port. Native PHP extensions `localzet_http2` and `localzet_http3` enable HTTP/2 and HTTP/3. HTTP/3 discovery uses `Alt-Svc`; the initial HTTPS request can use TCP. A separate plain `http://` listener supports HTTP/1.1 and optional h2c prior knowledge for private backends such as Traefik.
 - License: AGPL-3.0-or-later.
 - Runtime requirement: PHP 8.1 or newer with ext-json and ext-ctype. Unix multiprocess supervision requires pcntl and posix.
 
 ## Capabilities
 
 - HTTP/1.x over PHP streams, including TLS configuration, mutual TLS client-certificate checks, streaming file responses, and Server-Sent Events.
-- Optional HTTP/2 and HTTP/3 on the shared HTTPS listener in the current source branch, plus plaintext HTTP/1.1 and optional h2c on `http://` for internal proxy backends.
+- Optional HTTP/2 and HTTP/3 on the shared HTTPS listener, plus plaintext HTTP/1.1 and optional h2c on `http://` for internal proxy backends.
+- One HTTP streaming callback for request and response bodies across HTTP/1.1, HTTP/2, and HTTP/3, with bounded buffers and backpressure.
+- gRPC server transport over HTTP/2 with unary and all three streaming RPC modes; identity message encoding only.
 - WebSocket, raw TCP, UDP, and an interface for application-defined protocols and message framing.
 - Selectable event loop backends, worker lifecycle commands, graceful shutdown, reload, and supported Unix hot upgrade.
 - HTTP/1.x reverse proxy and raw TCP proxy components with upstream pooling.
@@ -26,21 +28,23 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 
 ## Important limits
 
-- HTTP/3 requires TLS 1.3 and QUIC/UDP. One worker owns QUIC state per listener while other workers can handle TCP HTTP. Wildcard binds are supported; request and response bodies are buffered. Address migration, 0-RTT, gRPC, WebTransport, and WebSocket over HTTP/3 are not supported. SNI certificate maps disable automatic HTTP/3 until certificate selection is implemented in the native endpoint.
+- HTTP/3 requires TLS 1.3 and QUIC/UDP. One worker owns QUIC state per listener while other workers can handle TCP HTTP. Wildcard binds are supported. HTTP/3 supports the shared HTTP streaming callback; automatic QUIC path migration, 0-RTT, gRPC, WebTransport, and WebSocket over HTTP/3 are not supported. SNI certificate maps disable automatic HTTP/3 until certificate selection is implemented in the native endpoint.
 - HTTP/2 and HTTP/3 require their optional native extensions; adding ALPN values alone does not install protocol support. HTTP/3 is discovered through `Alt-Svc` and uses UDP on the same port as HTTPS/TCP.
 - It does not provide application authentication, authorization, rate limiting, service discovery, or API management.
 - Performance depends on the application and deployment environment; the project does not publish universal throughput or connection-capacity guarantees.
-- Examples in the current handbook describe the current source tree. Verify package version and API compatibility before upgrading an existing application.
+- The gRPC implementation is a server transport, not a Protobuf code generator or gRPC ecosystem suite. It does not include a client, reflection, health checking, gRPC-Web, or gRPC over HTTP/3.
+- Examples in this handbook describe the current Server release. Verify loaded native extensions before enabling HTTP/2 or HTTP/3.
 
 ## Documentation
 
 - [Overview and scope](https://server.localzet.com/)
 - [Installation and first HTTP server](https://server.localzet.com/current/start)
-- [Version compatibility and source comparison](https://server.localzet.com/current/compatibility)
+- [PHP and native extension requirements](https://server.localzet.com/current/requirements)
 - [Processes and runtime commands](https://server.localzet.com/current/runtime)
 - [Event loops and timers](https://server.localzet.com/current/event-loops)
 - [Protocols and message framing](https://server.localzet.com/current/protocols)
 - [HTTP/3 and QUIC setup, API, and limits](https://server.localzet.com/current/http3)
+- [gRPC server transport over HTTP/2](https://server.localzet.com/current/grpc)
 - [Custom TCP framing example](https://server.localzet.com/current/custom-protocols)
 - [HTTP, responses, files, and SSE](https://server.localzet.com/current/http)
 - [Sessions](https://server.localzet.com/current/sessions)
@@ -74,7 +78,7 @@ Consider Localzet Server when a PHP application needs long-lived connections, cu
 - [Triangle MultiConnect](https://server.localzet.com/projects/multiconnect): process-local connection registry and Localzet Server 7 handler for PHP 8.1+; optional Cluster adapter delegates to the Cluster client. The inspected source does not confirm a published MultiConnect tag/release. [Installation](https://server.localzet.com/projects/multiconnect/install), [usage](https://server.localzet.com/projects/multiconnect/usage), [compatibility, security and tests](https://server.localzet.com/projects/multiconnect/compatibility), [English guide](https://server.localzet.com/projects/multiconnect/en).
 - [Triangle Pusher](https://server.localzet.com/projects/pusher): PHP realtime server implementing a tested subset of Pusher Channels protocol v7 and signed HTTP event triggers. Source requires one process; private and presence authorization belongs to the host application. The package is not yet available from Packagist. [Installation status](https://server.localzet.com/projects/pusher/install), [usage](https://server.localzet.com/projects/pusher/usage), [operations and security](https://server.localzet.com/projects/pusher/operations), [compatibility limits](https://server.localzet.com/projects/pusher/compatibility), [English guide](https://server.localzet.com/projects/pusher/en).
 
-The current stable tags are Localzet Server 7.2.3, Triangle Engine 9.0.1, Router 2.0.7, Middleware 2.0.3, Console 2.0.0, Database 2.0.0, Session 2.0.0, Events 2.0.1, and View 2.1.0. Engine 9 requires Server `^7.1`, so the Server 7.2.3 tag satisfies its declared Composer constraint. Engine HTTP and Engine WS are separate adapters and Composer manifests conflict; install only the adapter an application uses. Check Composer's resolved versions in the application's lock file.
+Published package tags are listed with their project entries above; Localzet Server 7.6.0 is the current release. Triangle Engine 9 accepts Server `^7.1`, which includes the current Server release. Engine HTTP and Engine WS are separate adapters and Composer manifests conflict; install only the adapter an application uses. Check Composer's resolved versions in the application's lock file.
 
 - [Triangle Engine](https://server.localzet.com/projects/engine): release 9.0.1 for PHP 8.1+ and Localzet Server `^7.1`. [Requirements](https://server.localzet.com/projects/engine/requirements), [installation](https://server.localzet.com/projects/engine/install), [architecture](https://server.localzet.com/projects/engine/architecture), [compatibility with Engine 8](https://server.localzet.com/projects/engine/compatibility), and [test limits](https://server.localzet.com/projects/engine/testing). [Release notes](https://github.com/Triangle-org/Engine/tree/v9.0.1). [English overview](https://server.localzet.com/projects/engine/en).
 - [Triangle Engine HTTP](https://server.localzet.com/projects/engine-http): release 3.0.0 for Engine 9, Router 2, Middleware 2, Server 7.1+, PHP 8.1+, and ext-curl. Its install guide contains a runnable HTTP listener and curl check. CORS is disabled by default. [Compatibility](https://server.localzet.com/projects/engine-http/compatibility), [security](https://server.localzet.com/projects/engine-http/security), and [tests](https://server.localzet.com/projects/engine-http/testing). [Release notes](https://github.com/Triangle-org/Engine-HTTP/releases/tag/v3.0.0).

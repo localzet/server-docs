@@ -1,9 +1,9 @@
 export const pageTitle = 'Установка и первый сервер'
-export const description = 'Установка исходников Localzet Server, системные требования PHP и минимальный HTTP-сервер с командами запуска и проверки.'
+export const description = 'Установка Localzet Server, системные требования PHP и минимальный HTTP-сервер с командами запуска и проверки.'
 
 # Установка и первый сервер
 
-Примеры на этой странице соответствуют текущей версии исходников в репозитории. Перед установкой проверьте версию Composer-пакета и [сравнение версий](/current/compatibility).
+Эти шаги устанавливают текущий пакет и запускают минимальный HTTP listener. Для требований PHP, event loop и native transports см. [среду выполнения](/current/requirements).
 
 ## Требования
 
@@ -13,19 +13,17 @@ export const description = 'Установка исходников Localzet Ser
 - Composer — для установки библиотеки и dev-зависимостей;
 - Unix `pcntl` и `posix` — для supervisor и нескольких worker-процессов.
 
-На Windows доступен однопроцессный режим. Дополнительные event-loop и session backends подключаются отдельно. Подробности — в [матрице совместимости](/current/compatibility).
+На Windows доступен однопроцессный режим. Дополнительные event-loop и session backends подключаются отдельно. Подробности — в [требованиях и нативных расширениях](/current/requirements).
 
-## Получить исходники текущей версии
+## Установка пакета
 
-Чтобы запустить примеры этой документации, клонируйте репозиторий и установите зависимости:
+Установите опубликованный пакет в приложение:
 
 ```sh
-git clone https://github.com/localzet/Server.git
-cd Server
-composer install
+composer require localzet/server:^7.6
 ```
 
-Для потребительского приложения `composer require localzet/server` выбирает доступную Composer-версию согласно stability и ограничениям проекта. Проверяйте фактически установленную версию командой `composer show localzet/server`.
+Composer зафиксирует фактически выбранный набор пакетов в lock-файле приложения. Проверить его можно командой `composer show localzet/server`.
 
 ## Минимальный HTTP-сервер
 

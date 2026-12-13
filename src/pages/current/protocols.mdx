@@ -1,40 +1,27 @@
-export const pageTitle = 'Протоколы и framing Server 7'
-export const description = 'HTTP/1.x, HTTP/2 и опциональный HTTP/3 через QUIC, TLS, WebSocket, TCP и UDP в Localzet Server; установка расширений, настройка и ограничения.'
+export const pageTitle = 'Протоколы и framing'
+export const description = 'Listener-ы Localzet Server: HTTP/1.1, HTTP/2, HTTP/3, TLS/QUIC, WebSocket, TCP и UDP; согласование протокола, потоковые тела и ограничения.'
 
-# Протоколы и границы сообщений
+# Протоколы и framing
 
-TCP переносит поток байтов и сам по себе не сохраняет границы вызовов `send()`. Протокол сервера определяет, когда накопленных данных достаточно для одного сообщения, а затем передаёт сообщение в `onMessage`.
+TCP передаёт поток байтов и не сохраняет границы вызовов `send()`. Протокол определяет границы сообщений, проверяет входные данные и передаёт запрос обработчику. UDP сохраняет границы датаграмм; прикладной код всё равно должен задавать собственный формат сообщения.
 
-| Listener URI | Протокол |
-|---|---|
-| `tcp://host:port` | Raw TCP; приложению или gateway нужно задать framing |
-| `udp://host:port` | Datagram-сообщения |
-| `http://host:port` | HTTP/1.1; при установленном `localzet_http2` также h2c prior knowledge |
-| `https://host:port` | HTTP/1.1 по умолчанию; с расширениями согласует HTTP/2 по TLS ALPN и обслуживает HTTP/3 по QUIC/UDP на том же порту |
-| `h2://host:port` | Устаревший отдельный HTTP/2 TLS listener, сохранённый для совместимости; рекомендуется `https://` |
-| `websocket://host:port` | WebSocket поверх HTTP Upgrade |
+## Listener-ы
 
-## Что поддерживается
-
-| Возможность | Статус | Граница |
+| Listener | Что принимает | Требования |
 |---|---|---|
-| HTTP/1.x | Реализован | Встроенный parser и HTTP callbacks |
-| HTTPS и mTLS | Реализованы | TLS поверх PHP streams; клиентский сертификат проверяется до callback-а, сопоставление сертификата с пользователем остаётся приложению |
-| WebSocket | Реализован | HTTP Upgrade и WebSocket frames |
-| TCP и UDP | Реализованы | TCP передаёт поток байтов; приложению нужно выбрать framing. UDP передаёт datagram-ы |
-| HTTP/2 | Реализован как opt-in | Расширение `localzet_http2`; HTTPS согласует HTTP/2 через ALPN, а HTTP принимает h2c prior knowledge. HTTP/1.1 остаётся доступен |
-| HTTP/3 | Есть в исходной ветке как opt-in | Расширение `localzet_http3`; QUIC/UDP использует тот же адрес и порт, что HTTPS/TCP. Не входит в стабильный пакет 7.3.0 |
-| gRPC | Не реализован | Встроенных gRPC transport, HTTP mapping и Protobuf tooling нет |
-| WebTransport | Не реализован | WebTransport API и сессий нет |
+| `http://host:port` | HTTP/1.1; опционально h2c prior knowledge | Native HTTP/2 extension нужна только для h2c |
+| `https://host:port` | HTTP/1.1 и HTTP/2 по TCP; HTTP/3 по QUIC/UDP | PHP TLS context; HTTP/2 и HTTP/3 требуют соответствующих native extensions |
+| `websocket://host:port` | WebSocket через HTTP Upgrade | TLS задаётся схемой `wss://` |
+| `tcp://host:port` | Raw TCP | Приложение или кодек задаёт framing |
+| `udp://host:port` | Datagram-сообщения | Длина датаграммы ограничена конфигурацией и платформой |
 
-### Один HTTPS listener для HTTP/1.1, HTTP/2 и HTTP/3
+## HTTP/1.1, HTTP/2 и HTTP/3 на одном HTTPS listener-е
 
-Скомпилируйте необязательное расширение `localzet_http2` с nghttp2 и при необходимости `localzet_http3` с ngtcp2, nghttp3 и GnuTLS для той же версии PHP. Настройте сертификат и ключ на `https://` listener-е. HTTP/2 согласуется через TLS ALPN; HTTP/1.1 доступен как fallback. При активном HTTP/3 Server открывает TCP и UDP на том же адресе и порту и добавляет `Alt-Svc` к HTTPS-ответам. Один worker обслуживает QUIC-состояние, остальные могут принимать TCP соединения.
+Создайте `https://` listener с сертификатом. Когда `localzet_http2` загружен, TLS advertises HTTP/2 и HTTP/1.1 через ALPN; если клиент не поддерживает HTTP/2, используется HTTP/1.1. При доступном `localzet_http3` Server открывает QUIC endpoint на UDP-порту с тем же номером и сообщает о нём через `Alt-Svc`, если приложение не переопределило этот заголовок. Клиент может перейти на HTTP/3 при последующем запросе; HTTP/3 не выбирается TCP ALPN.
 
 ```php
 use localzet\Server;
-use localzet\Server\Connection\TcpConnection;
-use localzet\Server\Protocols\Http2Request;
+use localzet\Server\Protocols\HttpStreamRequestInterface;
 
 $server = new Server('https://0.0.0.0:8443', [
     'ssl' => [
@@ -42,65 +29,36 @@ $server = new Server('https://0.0.0.0:8443', [
         'local_pk' => '/etc/ssl/localzet/private-key.pem',
     ],
 ]);
-$server->count = 4;
-$server->onMessage = static function (TcpConnection $connection, Http2Request $request): void {
-    $request->respond(200, ['content-type' => 'text/plain; charset=utf-8'], 'ok');
+$server->onHttpStreamRequest = static function (HttpStreamRequestInterface $request): void {
+    $response = $request->respondStream(200, ['content-type' => 'text/plain']);
+    $response->write('ok');
+    $response->finish();
 };
 Server::runAll();
 ```
 
-Здесь показан callback HTTP/2; callback HTTP/1.1 на том же listener-е получает тип `Request`, а HTTP/3 — `Http3Request`. Эти типы отражают выбранную версию протокола. Расширение HTTP/2 буферизует полные тела запросов и ответов; потоковые тела, CONNECT-туннели, gRPC, WebSocket поверх HTTP/2, server push и graceful GOAWAY пока отсутствуют. Старый `h2://` сохранён для совместимости. Руководства по сборке и проверкам: [HTTP/2](https://github.com/localzet/Server/tree/feat/http3-transport/ext/http2) и [HTTP/3](https://github.com/localzet/Server/tree/feat/http3-transport/ext/http3).
+Один worker на listener владеет состоянием HTTP/3; другие могут обслуживать TCP. Разрешите входящий TCP и UDP на listener-порту. HTTP/3 требует QUIC/TLS 1.3, `h3` ALPN и совместимой TLS-политики. Если нативное расширение отсутствует или параметры TLS не поддерживаются native endpoint-ом, HTTPS продолжает работать по TCP, а HTTP/3 и автоматический `Alt-Svc` отключаются.
 
-Для Traefik или другого доверенного edge proxy можно оставить соединение до приложения незашифрованным: откройте отдельный `http://127.0.0.1:8080` listener и направьте на него backend. Публичный TLS/QUIC завершается на HTTPS listener-е только если клиенты подключаются к Server напрямую. На `http://` включён HTTP/1.1; h2c prior knowledge доступен при расширении HTTP/2, но не требуется для обычного reverse proxy.
+## Plain HTTP и Traefik
 
-### Возможности и ограничения HTTP/3
+Для доверенного внутреннего backend-а используйте отдельный `http://127.0.0.1:8080` listener. TLS между Traefik и Server не обязателен, если обе стороны находятся в изолированной доверенной сети; ограничьте доступ к backend listener-у сетевой политикой. Обычный HTTP listener поддерживает HTTP/1.1 без TLS. При установленном `localzet_http2` возможен h2c prior knowledge; стандартный reverse proxy может продолжать подключаться по HTTP/1.1.
 
-HTTP/3 требует TLS 1.3/ALPN `h3` и нативное расширение. Используйте тот же `https://` URI: отдельного `h3://` listener-а нет. Один worker обслуживает состояние QUIC, остальные обслуживают TCP; тела запросов и ответов буферизуются. Не поддерживаются миграция пути, 0-RTT, gRPC, WebTransport и WebSocket поверх HTTP/3. Смотрите [руководство по HTTP/3](/current/http3) для сборки, настройки сертификата, API, лимитов и сквозной проверки.
+## Потоковый callback
 
-TLS требует корректных сертификата и ключа в stream context или завершения TLS на доверенном reverse proxy. На TLS listener можно включить взаимную проверку клиентских сертификатов через `LOCALZET_SSL_VERIFY_PEER=true` и CA-файл `LOCALZET_SSL_CAFILE`; см. [модель безопасности](/current/security).
+`Server::$onHttpStreamRequest` включает общий API для входящих и исходящих тел. `HttpBodyStreamInterface::read()` возвращает доступный префикс, пустую строку при временном отсутствии данных и `null` при EOF. `HttpResponseStreamInterface::write()` может принять только часть аргумента; при `0` или частичной записи приложение ждёт `onWritable()` и повторяет остаток. Очереди ограничены, а чтение продвигает receive flow control HTTP/2 и HTTP/3.
 
-`ProtocolInterface` задаёт framing сообщений в текущем потоке соединения. Сам по себе он не добавляет multiplexing или flow control. HTTP/2 и HTTP/3 требуют отдельных нативных расширений; HTTP/2 использует TLS/ALPN или h2c prior knowledge, HTTP/3 — QUIC на UDP-паре общего HTTPS listener-а.
+Если нужен прежний объект запроса с полным `string` телом, не задавайте streaming callback: запрос пойдёт через `onHttpRequest`. Существующие методы остаются доступными, однако такое приложение само отвечает за размер полного тела и память.
 
-## Пользовательский TCP-протокол
+## HTTP/2 и HTTP/3 завершение соединений
 
-Реализуйте `ProtocolInterface` и задайте его классу свойство `Server::$protocol`. Протокол должен уметь определить полную длину первого сообщения в буфере и декодировать его. Верните `0`/отсутствие полной длины, пока пакет не собран; не предполагайте, что один `read` равен одному сообщению.
+При graceful shutdown HTTP/2 отправляет GOAWAY и завершает уже принятые потоки в пределах shutdown timeout. HTTP/3 также начинает drain через GOAWAY, не принимает новые соединения и обслуживает принятые до их закрытия или общего срока остановки. Значения GOAWAY и поведение сторон различаются в HTTP/2 и HTTP/3; транспортные правила описаны в [RFC 9113 §6.8](https://www.rfc-editor.org/rfc/rfc9113.html#section-6.8) и [RFC 9114 §5.2](https://www.rfc-editor.org/rfc/rfc9114.html#section-5.2).
 
-```php
-use localzet\Server;
-use localzet\Server\Connection\ConnectionInterface;
-use localzet\Server\Protocols\ProtocolInterface;
+## Другие протоколы
 
-final class LineProtocol implements ProtocolInterface
-{
-    public static function input(string $buffer, ConnectionInterface $connection): int
-    {
-        $end = strpos($buffer, "\n");
-        return $end === false ? 0 : $end + 1;
-    }
+- WebSocket поддерживает HTTP Upgrade, masking, fragmentation и close handshake. Для межпроцессного обмена сообщениями используйте подходящий внешний adapter.
+- TCP `ProtocolInterface` декодирует сообщения из произвольных фрагментов байтов. Тестируйте частичные reads, склеенные сообщения, некорректный framing и ограничения размера.
+- UDP передаёт независимые datagram-ы; потеря, порядок и повторная доставка остаются свойствами выбранного прикладного протокола.
+- gRPC server работает поверх HTTP/2 и общего stream API; его объём и ограничения описаны в [руководстве gRPC](/current/grpc).
+- WebTransport, WebSocket поверх HTTP/3 и gRPC поверх HTTP/3 в Server не реализованы.
 
-    public static function decode(string $buffer, ConnectionInterface $connection): mixed
-    {
-        return rtrim($buffer, "\r\n");
-    }
-
-    public static function encode(mixed $message, ConnectionInterface $connection): string
-    {
-        return (string) $message . "\n";
-    }
-}
-
-$server = new Server('tcp://127.0.0.1:9000');
-$server->protocol = LineProtocol::class;
-$server->onMessage = static function (ConnectionInterface $connection, mixed $message): void {
-    $connection->send($message);
-};
-Server::runAll();
-```
-
-`input()` возвращает число байтов первого полного пакета либо `0`, если его пока недостаточно. `decode()` получает ровно этот пакет, а `encode()` формирует wire bytes. Для пользовательского протокола обязательно тестируйте частичные чтения, несколько сообщений в одном буфере, oversized frame, malformed input и разрыв соединения.
-
-## WebSocket
-
-WebSocket listener обрабатывает HTTP Upgrade, маскированные клиентские frames, fragmentation и close handshake. При graceful остановке сервер отправляет close code 1001 открытым соединениям. Прикладные callback-и доступны через `onWebSocketConnect`, `onWebSocketConnected`, `onWebSocketPing`, `onWebSocketPong` и `onWebSocketClose`.
-
-См. [HTTP и обработчики сообщений](/current/http) и [пошаговый пример пользовательского TCP-протокола](/current/custom-protocols).
+Сборка, лимиты и native проверки приведены в [требованиях и расширениях](/current/requirements), [HTTP/3 и QUIC](/current/http3) и [тестовом руководстве](/current/testing).

@@ -11,8 +11,8 @@ import '@/styles/tailwind.css'
 import 'focus-visible'
 
 const SITE_URL = 'https://server.localzet.com'
-const DEFAULT_TITLE = 'Localzet Server 7.3.0 — документация'
-const DEFAULT_DESCRIPTION = 'Техническая документация Localzet Server и связанных PHP-проектов Localzet и Triangle: установка, архитектура, примеры, безопасность и совместимость.'
+const DEFAULT_TITLE = 'Localzet Server — документация'
+const DEFAULT_DESCRIPTION = 'Официальная документация Localzet Server: событийный PHP runtime с HTTP/1.1, HTTP/2 и HTTP/3, потоковой обработкой тел, WebSocket, TCP, UDP и управлением worker-процессами.'
 const CLUSTER_TITLE = 'Localzet Cluster — документация'
 const CLUSTER_DESCRIPTION = 'Документация Localzet Cluster: распределённая архитектура Gateway/Business Worker для приложений на PHP, регистрация узлов и маршрутизация клиентских соединений.'
 const BILINGUAL_PROJECTS = new Set([
@@ -267,13 +267,13 @@ export default function App({Component, pageProps}) {
     const current = isCurrentDocumentation(router.pathname) || cluster || Boolean(relatedProject)
     const title = pageProps.pageTitle ?? pageProps.title ?? DEFAULT_TITLE
     const description = pageProps.description ?? (cluster ? CLUSTER_DESCRIPTION : relatedProject?.[1] ?? DEFAULT_DESCRIPTION)
-    const canonicalPath = router.asPath.split(/[?#]/, 1)[0]
+    const canonicalPath = pageProps.canonicalPath ?? router.asPath.split(/[?#]/, 1)[0]
     const currentUrl = `${cluster ? 'https://server.localzet.com' : SITE_URL}${canonicalPath}`
     const projectLocalePaths = projectId ? getProjectLocalePaths(router.pathname, projectId) : null
     const softwareId = `${SITE_URL}/#software-${cluster ? 'cluster' : projectId ?? 'server'}`
     const semanticVersion = relatedProject?.[3]?.match(/\b\d+\.\d+\.\d+\b/)?.[0]
     const phpVersion = relatedProject?.[3]?.match(/PHP\s+(\d+(?:\.\d+){1,2})/i)?.[1]
-    const robots = current ? 'index,follow' : 'noindex,follow'
+    const robots = pageProps.robots ?? (current ? 'index,follow' : 'noindex,follow')
     const graph = {
         '@context': 'https://schema.org',
         '@graph': [
@@ -300,7 +300,7 @@ export default function App({Component, pageProps}) {
                 codeRepository: cluster ? 'https://github.com/localzet/Cluster' : relatedProject?.[2] ?? 'https://github.com/localzet/Server',
                 programmingLanguage: 'PHP',
                 runtimePlatform: phpVersion ? `PHP ${phpVersion} or newer` : 'PHP 8.1 or newer',
-                version: cluster ? '1.1.0' : semanticVersion ?? (relatedProject ? 'current source' : '7.3.0'),
+                version: cluster ? '1.1.0' : semanticVersion ?? (relatedProject ? 'current source' : '7.6.0'),
                 license: 'https://spdx.org/licenses/AGPL-3.0-or-later.html',
                 author: {
                     '@type': 'Person',
@@ -314,6 +314,9 @@ export default function App({Component, pageProps}) {
                     'Shared-secret node authentication',
                 ] : [
                     'HTTP/1.x and TLS over PHP streams',
+                    'Optional HTTP/2 over TLS and HTTP/3 over QUIC on one HTTPS listener',
+                    'Bounded streaming HTTP request and response bodies',
+                    'gRPC server transport over HTTP/2 with identity message encoding',
                     'WebSocket, TCP and UDP protocols',
                     'Pluggable event loop backends',
                     'Worker process lifecycle management',
@@ -396,7 +399,7 @@ export default function App({Component, pageProps}) {
             <Script defer src="https://analytics.localzet.com/pixel/DtxwV7cnsD9ASWxB" data-ignore-dnt="true" />
 
             <MDXProvider components={mdxComponents}>
-                <Layout {...pageProps} legacy={!current}>
+                <Layout {...pageProps}>
                     <Component {...pageProps} />
                 </Layout>
             </MDXProvider>

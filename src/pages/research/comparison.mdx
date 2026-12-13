@@ -10,15 +10,15 @@ export const description = 'Критерии выбора PHP server runtime и 
 | Вопрос | Что проверить у Localzet Server |
 |---|---|
 | Нужны ли долгоживущие TCP/UDP/WebSocket соединения? | Есть transport/protocol support; проверьте application framing и lifecycle |
-| Нужен ли HTTP API? | Реализован HTTP/1.x, не HTTP/2/3 |
+| Нужен ли HTTP API? | HTTP/1.1 работает по TCP; HTTP/2 и HTTP/3 доступны на HTTPS listener-е при установленных native extensions |
 | Требуется ли многопроцессность? | На Unix нужны `pcntl` и `posix`; на Windows описан однопроцессный режим |
 | Нужен ли shared state? | Настройте session handler или внешний storage; память workers не общая |
 | Нужны ли встроенные auth, rate limits, service discovery? | Это обязанности приложения/edge; gateway не предоставляет эти системы |
-| Какая версия пакета будет установлена? | Проверяйте фактическую версию в Composer lockfile и сверяйте её с документацией |
+| Нужны ли HTTP/2 или HTTP/3? | Проверьте native extension, PHP ABI, TLS policy и доступность TCP/UDP на целевой среде |
 | Какова ожидаемая нагрузка? | Измерьте своё приложение на целевой инфраструктуре; у проекта нет универсальной capacity гарантии |
 
 ## Сравнивайте через одинаковый сценарий
 
 Для каждого кандидата используйте один и тот же workload, data store, TLS termination, размер payload, concurrency, hardware и error budget. Сравнивайте и latency distribution, и корректность при shutdown, disconnect, partial framing и перегрузке.
 
-Текущую версию сначала проверяйте в staging. Точные изменения относительно предыдущего релиза перечислены в [сравнении версий](/current/compatibility); методология измерений описана в [руководстве по benchmark-ам](/research/benchmarks).
+Перед выбором проверьте документацию по [протоколам и framing](/current/protocols), [требованиям к среде](/current/requirements) и [операционным настройкам](/current/operations). Методология измерений описана в [руководстве по benchmark-ам](/research/benchmarks).

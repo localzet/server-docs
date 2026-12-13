@@ -1,81 +1,8 @@
-export const pageTitle = 'Правила разработки'
+export const pageTitle = 'Стандарты разработки'
+export const description = 'Инструкция Localzet Server перенесена в актуальное руководство.'
+export const canonicalPath = '/current/testing'
+export const robots = 'noindex,follow'
 
-# Правила разработки
+import {LegacyRedirect} from '@/components/LegacyRedirect'
 
-## Директория приложения
-
-Директория приложения может быть размещена в любом месте.
-
-## Входной файл
-
-Как и в приложениях PHP в среде `nginx + PHP-FPM`, приложения в Localzet Server также требуют входного файла, имя которого не имеет определенных требований, и этот входной файл запускается в режиме PHP Cli.
-
-Во входном файле содержится код, относящийся к созданию процесса прослушивания, например, следующий фрагмент кода, основанный на разработке с помощью Server:
-
-test.php
-```php
-<?php
-use localzet\Server;
-use localzet\Server\Connection\TcpConnection;
-require_once __DIR__ . '/vendor/autoload.php';
-
-// Создание Server для прослушивания порта 2345 с использованием протокола HTTP
-$http_server = new Server("http://0.0.0.0:2345");
-
-// Запуск 4 процессов для предоставления услуг
-$http_server->count = 4;
-
-// Прием данных, отправленных браузером, и отправка браузеру сообщения "hello world"
-$http_server->onMessage = function(TcpConnection $connection, $data)
-{
-    $connection->send('hello world');
-};
-
-Server::runAll();
-
-```
-
-## Рекомендации по коду в Localzet Server
-
-1. Имена классов должны быть написаны в верблюжьем стиле с заглавной первой буквой, и имя файла класса должно совпадать с именем класса внутри файла для автоматической загрузки. Например:
-
-```php
-class UserInfo
-{
-...
-```
-
-2. Используйте пространства имен, имя пространства имен должно соответствовать пути к каталогу, начиная с корневого каталога проекта разработчика.
-
-Например, для проекта MyApp/, файл класса MyApp/MyClass.php, поскольку он находится в корневом каталоге проекта, пространство имен может быть опущено. Файл класса MyApp/Protocols/MyProtocol.php находится в каталоге Protocols проекта MyApp, поэтому пространство имен должно быть добавлено: ```namespace Protocols;```, как показано ниже:
-
-```php
-namespace Protocols;
-class MyProtocol
-{
-....
-```
-
-3. Имена обычных функций и переменных должны быть написаны в нижнем регистре с подчеркиванием, например:
-
-```php
-$connection_list = array();
-function get_connection_list()
-{
-....
-```
-
-4. Члены класса и методы класса должны быть написаны в верблюжьем регистре с маленькой буквы, например:
-
-```php
-public $connectionList;
-public function getConnectionList();
-```
-
-5. Параметры функций и классов должны быть написаны в нижнем регистре с подчеркиванием, например:
-
-```php
-function get_connection_list($one_param, $tow_param)
-{
-....
-```
+<LegacyRedirect href="/current/testing" />

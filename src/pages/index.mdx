@@ -1,23 +1,25 @@
 import {HeroPattern} from '@/components/HeroPattern'
 
-export const pageTitle = 'Localzet Server 7.3.0 — документация и руководство'
-export const description = 'Официальная документация Localzet Server 7: PHP runtime для HTTP/1.x, HTTP/2 и опционального HTTP/3 через QUIC, WebSocket, TCP, UDP, event loop и worker-процессов.'
+export const pageTitle = 'Localzet Server — документация и руководство'
+export const description = 'Документация Localzet Server: PHP runtime с HTTP/1.1, HTTP/2 и HTTP/3 на одном HTTPS listener-е, plain HTTP для внутренних сетей, потоковой обработкой тел, WebSocket, TCP, UDP и управлением worker-процессами.'
 
 <HeroPattern />
 
 # Localzet Server
 
-Последняя опубликованная версия Localzet Server — **7.3.0**. Это PHP-библиотека для серверных приложений с долгоживущими соединениями, несколькими сетевыми протоколами и управлением worker-процессами. Выпущенный пакет 7.3.0 поддерживает HTTP/1.x и отдельный opt-in listener HTTP/2. В актуальных исходниках готовится единый `https://` listener для HTTP/1.1, HTTP/2 и HTTP/3: TLS/ALPN обслуживает HTTP/1.1 и HTTP/2, QUIC/UDP — HTTP/3 на том же порту. Эти изменения пока не входят в опубликованный Composer-релиз. Потоковый HTTP-разбор ограничивает использование памяти, а multipart-запросы — 1 024 частями по умолчанию. Для перехода между опубликованными версиями смотрите [сравнение изменений поведения](/current/compatibility).
+Localzet Server — событийный PHP runtime для приложений с долгоживущими соединениями. Один HTTPS listener обслуживает HTTP/1.1 и HTTP/2 по TCP и HTTP/3 по QUIC/UDP; клиенты могут согласовать доступный вариант, а HTTP/1.1 остаётся fallback. Для внутренних соединений доступен отдельный `http://` listener без TLS — например, backend за Traefik.
 
-Для подготовки общего HTTPS listener нужны необязательные native PHP расширения `localzet_http2` и `localzet_http3`. HTTP/3 объявляется клиентам через `Alt-Svc`; если UDP недоступен, HTTP/1.1 и HTTP/2 продолжают работать через TCP. Для внутренней связи с Traefik можно использовать отдельный незашифрованный `http://` backend. Сборка, API, ограничения и статус публикации описаны в [руководстве по протоколам](/current/protocols).
+HTTP/2 и HTTP/3 используют необязательные нативные PHP-расширения, собранные для установленного PHP ABI. Когда HTTP/3 доступен и политика TLS совместима, Server объявляет QUIC endpoint через `Alt-Svc`; первый запрос клиента может пройти по TCP, а переход на HTTP/3 зависит от клиента. Проверьте поддержку и ограничения целевой среды в [руководстве по протоколам](/current/protocols).
 
-Пакет `localzet/server:^7.3` устанавливается через Composer. Проверяйте фактически выбранную версию командой `composer show localzet/server`; таблица [совместимости](/current/compatibility) описывает требования и изменения при переходе с предыдущих выпусков.
+Для HTTP/1.1, HTTP/2 и HTTP/3 есть общий необязательный callback потоковой обработки: приложение получает заголовки до конца тела и читает порции данных с обратным давлением. Существующий callback полных запросов сохраняет привычный `getBody()` и подходит приложениям, которым нужны целые тела в памяти. Потоковая обработка — отдельный интерфейс; подключайте её явно.
+
+## Что входит в Server
 
 <div className="not-prose mx-auto my-8 grid w-full max-w-3xl gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:mx-[calc(50%_-_min(50%,33rem))]">
-    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>HTTP/1.x, HTTP/2, HTTP/3</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">HTTP/1.x по умолчанию; HTTP/2 и HTTP/3 подключаются отдельно через native-расширения.</p></div>
-    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>TCP, UDP, WebSocket</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Встроенные протоколы и интерфейс для пользовательского framing.</p></div>
-    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>Event loop</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Select, Revolt, ext-event, ext-ev и явно выбранные Swoole/Swow.</p></div>
-    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>Worker lifecycle</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Lifecycle callbacks, graceful shutdown, rolling reload и hot upgrade на поддерживаемой среде.</p></div>
+    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>HTTP/1.1, HTTP/2, HTTP/3</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Один HTTPS listener; HTTP/3 работает через QUIC и UDP. Plain HTTP доступен отдельно.</p></div>
+    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>TCP, UDP, WebSocket</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Встроенные протоколы и API для прикладного framing.</p></div>
+    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>Потоковые тела</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Чтение и запись порциями, конечные очереди и сигналы готовности.</p></div>
+    <div className="rounded-2xl border border-slate-900/10 bg-white/60 p-4 dark:border-white/10 dark:bg-white/5"><strong>Управление runtime</strong><p className="mb-0 mt-2 text-sm text-slate-600 dark:text-slate-300">Workers, event loop, graceful shutdown, reload и доступный на среде hot upgrade.</p></div>
 </div>
 
 ## Как читать документацию
@@ -26,25 +28,25 @@ export const description = 'Официальная документация Loca
   <div className="grid gap-3 text-center sm:grid-cols-4">
     <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><strong>1. Запуск</strong><div className="mt-1 text-sm">Server и listener</div></div>
     <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><strong>2. Приём</strong><div className="mt-1 text-sm">event loop и worker</div></div>
-    <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><strong>3. Framing</strong><div className="mt-1 text-sm">TCP bytes → message</div></div>
+    <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><strong>3. Протокол</strong><div className="mt-1 text-sm">framing и поток данных</div></div>
     <div className="rounded-xl bg-white p-4 shadow-sm dark:bg-slate-900"><strong>4. Ответ</strong><div className="mt-1 text-sm">callback и backpressure</div></div>
   </div>
-  <figcaption className="mt-4 text-sm text-slate-600 dark:text-slate-300">Обработчик получает сообщение только после того, как выбранный протокол определил его границы.</figcaption>
+  <figcaption className="mt-4 text-sm text-slate-600 dark:text-slate-300">Потоковый callback получает запрос после разбора заголовков; legacy callback полных запросов — после завершения тела.</figcaption>
 </figure>
 
 ## Быстрый путь
 
 - [Установка и первый сервер](/current/start)
-- [Совместимость, версии PHP и расширения](/current/compatibility)
+- [Требования PHP и нативных расширений](/current/requirements)
 - [Процессы и команды управления](/current/runtime)
-- [Протоколы и framing](/current/protocols)
-- [HTTP, запросы, ответы и SSE](/current/http)
+- [Протоколы, listener-ы и framing](/current/protocols)
+- [Потоковая обработка HTTP](/current/http)
+- [HTTP/3 и QUIC](/current/http3)
+- [gRPC поверх HTTP/2](/current/grpc)
 - [Reverse proxy и TCP gateway](/current/gateway)
-- [Безопасность и production](/current/security)
-- [Тестирование и измерение производительности](/current/testing)
+- [Безопасность и эксплуатация](/current/security)
+- [Тестирование и границы измерений](/current/testing)
 
-## Границы реализации
+## Границы
 
-Стабильный пакет реализует HTTP/1.x и опциональный HTTP/2 через нативное расширение и отдельный TLS listener; исходники текущей ветки дополнительно содержат экспериментальный HTTP/3/QUIC transport с отдельной сборкой расширения и UDP listener-ом. WebSocket, TCP, UDP и взаимная проверка TLS клиентских сертификатов также поддерживаются. gRPC и WebTransport не реализованы. Gateway включает raw TCP proxy и потоковый HTTP/1.x reverse proxy с WebSocket Upgrade. Он не является HTTP/2/3 ingress, API management платформой или системой service discovery. В проекте нет встроенной аутентификации приложения, rate limiter или гарантии производительности для произвольной нагрузки.
-
-Справочные страницы, которые не входят в текущую документацию, помечены как архивные. Для актуального кода начинайте с раздела **Версия 7.3.0** в меню.
+Server реализует сетевой runtime и протоколы. Аутентификация и авторизация приложения, rate limiting, service discovery и API management в него не входят. HTTP/3 требует QUIC/UDP и нативного расширения; HTTP/2 также требует нативного расширения. gRPC реализован как серверный HTTP/2 транспорт с identity encoding; сериализацию Protobuf приложение выбирает само. Возможности, которые не прошли независимую проверку, не заявляются как поддерживаемые. Рекомендации по развёртыванию и настройке лимитов приведены в [эксплуатации](/current/operations).

@@ -1,9 +1,9 @@
-export const pageTitle = 'API: Server 7.3.0'
+export const pageTitle = 'API: Server'
 export const description = 'Справочник класса localzet\\Server: listener-ы, callbacks, параметры worker-ов и lifecycle API.'
 
 # API: `localzet\Server`
 
-Эта страница описывает API текущей версии исходников. Перед применением проверьте установленную версию пакета; существенные различия сведены в [сравнении версий](/current/compatibility).
+Эта страница описывает актуальный API класса `localzet\Server`. Требования к среде и необязательным транспортам приведены в [руководстве по установке](/current/requirements).
 
 ## Создание listener-а
 
@@ -18,9 +18,9 @@ Server::runAll();
 
 Конструктор: `new Server(?string $socketName = null, array $socketContext = [])`. `http://` обслуживает HTTP/1.1 и может принимать h2c prior knowledge при наличии `localzet_http2`. `https://` обслуживает HTTP/1.1, согласует HTTP/2 через ALPN и поднимает HTTP/3 через UDP, если загружены соответствующие расширения. TLS параметры передаются как PHP stream context. Проверьте их на целевом runtime.
 
-## HTTP/2 callback
+## HTTP callbacks
 
-На listener-е `https://` callback `onMessage` получает `Http2Request` для каждого завершённого HTTP/2 потока. На одном listener-е HTTP/1.1 и HTTP/3 используют собственные типы запроса. Тело запроса буферизовано целиком; ответ отправляется в тот же HTTP/2 поток через `respond()`:
+`onMessage` получает полный объект запроса после завершения тела. Для HTTP/2 он имеет тип `Http2Request`, для HTTP/1.1 — `Request`; HTTP/3 использует соответствующий native request type. Если приложению нужен bounded streaming для HTTP/1.1, HTTP/2 и HTTP/3, установите `Server::$onHttpStreamRequest` и реализуйте интерфейс `HttpStreamRequestInterface`. Полный пример чтения/записи и backpressure приведён в [HTTP руководстве](/current/http).
 
 ```php
 use localzet\Server\Connection\TcpConnection;
@@ -31,7 +31,7 @@ $server->onMessage = static function (TcpConnection $connection, Http2Request $r
 };
 ```
 
-`Http2Request` содержит `streamId`, `method`, `scheme`, `authority`, `path`, `headers`, `trailers` и `body`. Поля заголовков представлены массивами, чтобы сохранять повторяющиеся значения. `respond(int $status, array $headers = [], string $body = ''): bool` отправляет буферизованный ответ; его можно вызвать позже из другого callback-а, пока поток ответа остаётся открытым. Настройка расширения и ограничения описаны в [руководстве по протоколам](/current/protocols).
+`Http2Request` содержит `streamId`, `method`, `scheme`, `authority`, `path`, `headers`, `trailers` и `body`. Поля заголовков представлены массивами, чтобы сохранять повторяющиеся значения. `respond(int $status, array $headers = [], string $body = ''): bool` отправляет буферизованный ответ; его можно вызвать позже из другого callback-а, пока поток ответа остаётся открытым. HTTP/2 callback применяется только при загруженном `localzet_http2`; HTTP/3 требует `localzet_http3`. Подробнее — в [руководстве по протоколам](/current/protocols).
 
 `runAll()` запускает все зарегистрированные instances и блокирует текущий процесс. В CLI режиме management commands следует вызывать из того же entry file после создания нужных серверов.
 
