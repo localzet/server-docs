@@ -1,0 +1,75 @@
+export const pageTitle = 'gRPC поверх HTTP/2'
+export const description = 'Серверный gRPC транспорт Localzet Server: unary и streaming RPC, framing сообщений, статусы в trailers, deadline и отмена; поддерживаемые кодировки и ограничения.'
+
+# gRPC поверх HTTP/2
+
+`localzet\Server\Protocols\Grpc\Server` принимает gRPC-запросы через общий HTTP streaming callback. Обработчики получают и возвращают сериализованные байты: эта библиотека не генерирует PHP-классы Protobuf и не выбирает схему сообщений за приложение.
+
+Поддерживаются четыре вида RPC: unary, server-streaming, client-streaming и bidirectional streaming. Ответы завершаются `grpc-status` в HTTP trailers; ошибки обработчиков не раскрывают стек и внутренний текст исключения клиенту. Deadline из `grpc-timeout` переводится в отмену вызова. Для каждой операции действуют конечные пределы размера сообщения и очереди ответа.
+
+## Подключение к HTTP listener-у
+
+```php
+use localzet\Server;
+use localzet\Server\Protocols\Grpc\CallContext;
+use localzet\Server\Protocols\Grpc\RequestStream;
+use localzet\Server\Protocols\Grpc\ResponseWriter;
+use localzet\Server\Protocols\Grpc\Server as GrpcServer;
+use localzet\Server\Protocols\HttpStreamRequestInterface;
+
+$grpc = new GrpcServer(maxMessageBytes: 1024 * 1024);
+$grpc->unary('/example.Echo/Say', static function (string $message, CallContext $call): string {
+    return $message;
+});
+$grpc->serverStreaming('/example.Echo/Expand', static function (
+    string $message,
+    ResponseWriter $response,
+    CallContext $call,
+): void {
+    $response->writeMessage($message . '-part-1');
+    $response->writeMessage($message . '-part-2');
+    $response->finish();
+});
+
+$server = new Server('https://0.0.0.0:8443');
+$server->onHttpStreamRequest = static function (HttpStreamRequestInterface $request) use ($grpc): void {
+    if ($grpc->handle($request) !== null) return;
+    $request->respondStream(404)->finish();
+};
+Server::runAll();
+```
+
+Подключите `localzet_http2` для HTTP/2 и задайте сертификат listener-а. Такой же handler может работать по h2c prior knowledge на `http://`; plain HTTP не шифрует трафик. Подробнее — [listener-ы и TLS](/current/protocols).
+
+## Streaming RPC
+
+Client-streaming и bidirectional handlers получают `RequestStream`, `ResponseWriter` и `CallContext`. Читайте сообщения по мере поступления, а не накапливайте всё тело без прикладного лимита:
+
+```php
+$grpc->clientStreaming('/example.Upload/Collect', static function (
+    RequestStream $request,
+    ResponseWriter $response,
+    CallContext $call,
+): void {
+    $count = 0;
+    $request->onMessage(static function (string $message) use (&$count): void {
+        $count += strlen($message);
+    });
+    $request->onEnd(static function () use (&$count, $response): void {
+        $response->writeMessage((string) $count);
+        $response->finish();
+    });
+});
+```
+
+`ResponseWriter::writeMessage()` может вернуть `false`, если сообщение превышает лимит или конечная очередь заполнена. При backpressure зарегистрируйте `onWritable()` и повторите запись после события, сохранив ещё не принятую часть данных. Для bidi потока request-ы и response-ы продвигаются независимо; handler должен учитывать `CallContext::isCancelled()` и освобождать собственные ресурсы.
+
+## Wire contract и границы
+
+- Transport: HTTP/2, POST, `application/grpc` или `application/grpc+proto`.
+- Сообщение: compression flag в 1 байт, длина в 4 байта big-endian и payload. Границы HTTP DATA не обязаны совпадать с границами gRPC-сообщений.
+- Принимается только `grpc-encoding: identity`; сжатые сообщения отклоняются. Не рассчитывайте на поддержку negotiation или других кодировок.
+- В `Grpc\Server` по умолчанию одно сообщение не больше 1 MiB, а очередь ответа — 1 MiB + 5 байт (gRPC framing). `maxMessageBytes` может быть до 64 MiB − 5 байт, `maxQueuedBytes` — до 64 MiB; очередь должна вмещать хотя бы одно максимальное сообщение с framing. HTTP/2 дополнительно ограничивает суммарное тело запроса и ответа по 10 MiB на поток по умолчанию, поэтому потоковый RPC также имеет общий transport budget на каждое направление.
+- Не входят в пакет: gRPC client, Protobuf code generation, reflection, health checking, gRPC-Web и gRPC поверх HTTP/3.
+
+Это серверный транспортный слой, а не полная реализация Protobuf toolchain или всех дополнительных gRPC ecosystem services. Wire contract описан в [спецификации gRPC over HTTP/2](https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md). Native H2, unary, streaming, deadline и cancellation interop проверяются отдельными тестами репозитория; см. [проверки](/current/testing).

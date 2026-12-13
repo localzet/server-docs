@@ -38,6 +38,8 @@ function collectPages(dir, basePath = '') {
             // Обрабатываем только MDX файлы
             if (item.endsWith('.mdx')) {
                 const relativeFile = basePath ? `${basePath}/${item}` : item;
+                const source = fs.readFileSync(fullPath, 'utf8');
+                if (source.includes("export const robots = 'noindex,follow'")) continue;
                 if (
                     relativeFile !== 'index.mdx' &&
                     !CURRENT_PAGE_PREFIXES.some((prefix) => relativeFile.startsWith(prefix)) &&

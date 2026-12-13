@@ -1,8 +1,8 @@
-export const pageTitle = 'Архив: протоколы Server'
-export const description = 'Старая обзорная страница о протоколах Localzet Server. Используйте руководство для Server 7.3.0.'
+export const pageTitle = 'Сетевые протоколы'
+export const description = 'Инструкция Localzet Server перенесена в актуальное руководство.'
+export const canonicalPath = '/current/protocols'
+export const robots = 'noindex,follow'
 
-# Архив: протоколы Server
+import {LegacyRedirect} from '@/components/LegacyRedirect'
 
-Содержимое этой страницы описывало старые варианты реализации и содержало неверные сигнатуры пользовательского протокола. Не используйте приведённые ранее примеры для текущего кода.
-
-Актуальные listener-ы, TLS/mTLS, HTTP/2 и границы HTTP/3, QUIC и gRPC собраны в [руководстве по протоколам Server 7.3.0](/current/protocols). Пример `ProtocolInterface` находится в [инструкции по пользовательскому TCP-протоколу](/current/custom-protocols).
+<LegacyRedirect href="/current/protocols" />

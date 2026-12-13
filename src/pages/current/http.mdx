@@ -1,9 +1,70 @@
 export const pageTitle = 'HTTP, запросы и ответы'
-export const description = 'HTTP/1.x API Localzet Server: разбор запросов, отправка ответов, потоковая отдача файлов, SSE и защита framing.'
+export const description = 'HTTP API Localzet Server для HTTP/1.1, HTTP/2 и HTTP/3: buffered callbacks, потоковое чтение/запись тела, ответы, файлы и SSE.'
 
 # HTTP, запросы и ответы
 
-HTTP listener (`http://` или `https://`) реализует HTTP/1.x. `onMessage` получает `TcpConnection` и объект `Request`. TCP pipelining и keep-alive обрабатывает транспортный слой; ошибки framing не передаются приложению как обычный запрос.
+HTTP listener (`http://` или `https://`) всегда поддерживает HTTP/1.1. На `https://` ALPN дополнительно согласует HTTP/2 при загруженном `localzet_http2`; HTTP/3 подключается через QUIC/UDP при загруженном `localzet_http3`. Каждый HTTP вариант передаёт своему callback-у соответствующий тип запроса, описанный в [справочнике протоколов](/current/protocols). На обычном `http://` доступен HTTP/1.1 и, опционально, h2c prior knowledge. TCP pipelining и keep-alive обрабатывает транспортный слой; ошибки framing не передаются приложению как обычный запрос.
+
+## Потоковая обработка тела
+
+`Server::$onHttpStreamRequest` — отдельный opt-in callback. Он получает заголовки запроса до конца тела и позволяет читать его частями через `HttpBodyStreamInterface`. Для ответа используйте `respondStream()` и `HttpResponseStreamInterface`; `write()` сообщает число принятых байтов, а `onWritable()` уведомляет, когда можно продолжить. Не складывайте все chunks обратно в одну строку, если хотите ограничить память.
+
+```php
+use localzet\Server;
+use localzet\Server\Protocols\HttpStreamRequestInterface;
+
+$server = new Server('https://0.0.0.0:8443');
+$server->onHttpStreamRequest = static function (HttpStreamRequestInterface $request): void {
+    $body = $request->getBodyStream();
+    $response = $request->respondStream(200, ['content-type' => 'text/plain; charset=utf-8']);
+    $hash = hash_init('sha256');
+    $read = null;
+    $read = static function () use (&$read, $body, $response, $hash): void {
+        while (($chunk = $body->read(16 * 1024)) !== null) {
+            if ($chunk === '') {
+                $body->onReadable(static fn () => $read());
+                return;
+            }
+            hash_update($hash, $chunk);
+        }
+        $body->onReadable(null);
+        $digest = hash_final($hash);
+        $offset = 0;
+        $write = null;
+        $write = static function () use (&$write, &$offset, $digest, $response): void {
+            $offset += $response->write(substr($digest, $offset));
+            if ($offset < strlen($digest)) {
+                $response->onWritable(static fn () => $write());
+                return;
+            }
+            $response->onWritable(null);
+            $response->finish();
+        };
+        $write();
+    };
+    $read();
+};
+Server::runAll();
+```
+
+Очередь запроса HTTP/1 ограничена 256 KiB; HTTP/2 и HTTP/3 связаны с receive flow control и конечными native лимитами. Настройте размер тела, заголовков, соединений и времени под приложение. При disconnect/reset приложение должно прекращать вычисления и освобождать собственное состояние.
+
+Без `onHttpStreamRequest` продолжает работать legacy callback полных запросов: он получает собранное тело через `getBody()` или соответствующий request object. Эти два callback-а не вызываются для одного запроса одновременно. Для gRPC используйте [отдельный серверный адаптер](/current/grpc).
+
+## Ограничения тел и очередей
+
+| Транспорт и режим | Лимит тела по умолчанию | Область действия |
+|---|---:|---|
+| HTTP/1.1, полный request callback | 10 МиБ | `TcpConnection::$maxPackageSize` ограничивает весь разобранный пакет запроса вместе с заголовками. Значение можно задать через `TcpConnection::$defaultMaxPackageSize` до приёма соединений. |
+| HTTP/1.1, stream callback | 256 КиБ в очереди чтения | Это объём ожидающих чтения байтов, а не предел всего тела. Runtime ставит чтение TCP на паузу при заполнении очереди; общего lifetime-лимита тела нет, задайте его в обработчике приложения. |
+| HTTP/1.1, stream response | До 64 КиБ на один `write()`; send queue по умолчанию 1 МиБ | Это предел одного принятого фрагмента и очереди TCP, а не суммарного тела ответа. `Content-Length` проверяется, если он задан. |
+| HTTP/2 | 10 МиБ на тело запроса и ответа | Native session считает все принятые или записанные байты потока, включая уже прочитанные/отправленные части. Значения по умолчанию: 32 МиБ на буфер запросов/ответов и 16 МиБ ожидающего native output на сессию. |
+| HTTP/3 | 1 МиБ на тело запроса и ответа в Server adapter | `max_body_bytes` — lifetime-сумма для каждого тела: чтение или запись частей не сбрасывает счётчик. Прямой native endpoint допускает настройку до 64 МиБ; Server adapter использует фиксированное значение по умолчанию. Очереди и бюджеты соединения ограничены отдельно. |
+
+У HTTP/2 и HTTP/3 потоковые очереди дополнительно ограничены native flow control и бюджетами соединения/endpoint-а. Числа описывают встроенные значения текущих transports; проверьте фактическую конфигурацию и ABI расширения перед production. У HTTP/3 параметры задаются через `Server::$http3Options`; детали и полные пределы есть в [README нативного HTTP/3 расширения](https://github.com/localzet/Server/blob/main/ext/http3/README.ru.md).
+
+Для gRPC действуют оба уровня ограничений: `Grpc\Server` ограничивает каждое сообщение значением `maxMessageBytes` (1 МиБ по умолчанию; до 64 МиБ минус 5 байт framing), очередь ответа — `maxQueuedBytes` (1 МиБ + 5 байт по умолчанию; максимум 64 МиБ), а HTTP/2 transport ограничивает суммарное тело каждого направления 10 МиБ по умолчанию. Настройте меньший прикладной предел, если он нужен.
+
 
 ## Пример обработчика
 

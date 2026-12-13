@@ -1,8 +1,8 @@
-export const pageTitle = 'Архив: классы протоколов'
-export const description = 'Старая инструкция по пользовательским протоколам Localzet Server. Для текущей версии используйте обновлённый пример.'
+export const pageTitle = 'Пользовательские протоколы'
+export const description = 'Инструкция Localzet Server перенесена в актуальное руководство.'
+export const canonicalPath = '/current/custom-protocols'
+export const robots = 'noindex,follow'
 
-# Архив: классы протоколов
+import {LegacyRedirect} from '@/components/LegacyRedirect'
 
-Прежний пример использовал сигнатуру `input(): int|false` и URI пользовательского протокола, которые не соответствуют текущему `ProtocolInterface` и настройке listener-а Server 7.3.0. Не используйте его для нового кода.
-
-Перейдите к [актуальному примеру пользовательского TCP-протокола](/current/custom-protocols) и [справочнику поддерживаемых протоколов](/current/protocols).
+<LegacyRedirect href="/current/custom-protocols" />

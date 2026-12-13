@@ -69,6 +69,9 @@ export default function withSearch(nextConfig = {}) {
                             file === 'research/benchmarks.mdx' ||
                             file === 'research/comparison.mdx'
                         )
+                        files = files.filter((file) =>
+                            !fs.readFileSync(path.join(pagesDir, file), 'utf8').includes("export const robots = 'noindex,follow'")
+                        )
                         let data = files.map((file) => {
                             let url = file === 'index.mdx' ? '/' : `/${file.replace(/\.mdx$/, '')}`
                             let mdx = fs.readFileSync(path.join(pagesDir, file), 'utf8')

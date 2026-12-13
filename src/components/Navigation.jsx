@@ -174,16 +174,18 @@ function NavigationGroup({group, className}) {
 
 const serverNavigation = [
     {
-        title: 'Текущая версия · 7.3.0',
+        title: 'Текущая версия · 7.6.0',
         links: [
-            {title: 'Обзор и версия', href: '/'},
+            {title: 'Обзор', href: '/'},
             {title: 'Установка и первый сервер', href: '/current/start'},
-            {title: 'Совместимость', href: '/current/compatibility'},
+            {title: 'Требования и расширения', href: '/current/requirements'},
             {title: 'Процессы и команды', href: '/current/runtime'},
             {title: 'Event loop и таймеры', href: '/current/event-loops'},
             {title: 'Протоколы и framing', href: '/current/protocols'},
+            {title: 'HTTP/3 и QUIC', href: '/current/http3'},
             {title: 'Пользовательский TCP-протокол', href: '/current/custom-protocols'},
             {title: 'HTTP', href: '/current/http'},
+            {title: 'gRPC', href: '/current/grpc'},
             {title: 'Сессии', href: '/current/sessions'},
             {title: 'Gateway и TCP proxy', href: '/current/gateway'},
             {title: 'Безопасность', href: '/current/security'},
@@ -199,15 +201,6 @@ const serverNavigation = [
             {title: 'Server', href: '/api-ref/server'},
             {title: 'Connection', href: '/api-ref/connection'},
             {title: 'Timer', href: '/api-ref/timer'},
-        ],
-    },
-    {
-        title: 'Архив документации',
-        links: [
-            {title: 'Установка и запуск', href: '/install/start-and-stop'},
-            {title: 'HTTP API', href: '/http/request'},
-            {title: 'Процесс и архитектура', href: '/architecture/overview'},
-            {title: 'Deployment', href: '/advanced/deployment'},
         ],
     },
 ]

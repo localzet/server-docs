@@ -1,5 +1,5 @@
 export const pageTitle = 'Модель безопасности и границы доверия'
-export const description = 'Модель доверия Localzet Server 7.3.0: защита HTTP parser, trusted proxies, TLS ALPN, HTTP/2 listener, PID/runtime-файлы, права worker-ов, sessions и gateway.'
+export const description = 'Модель доверия Localzet Server: защита HTTP parser, trusted proxies, TLS ALPN, HTTP/2 listener, PID/runtime-файлы, права worker-ов, sessions и gateway.'
 
 # Модель безопасности
 
@@ -68,7 +68,7 @@ TLS можно завершать на доверенном edge либо на l
 export LOCALZET_SSL_ALPN_PROTOCOLS=http/1.1
 ```
 
-Объявляйте только протоколы, которые действительно обрабатывает listener. Встроенные HTTP- и WebSocket-кодеки поддерживают HTTP/1.x: добавление `h2` в ALPN само по себе не включает HTTP/2. Если TLS выбрал ALPN, отличный от `http/1.1`, соответствующий кодек закрывает соединение без попытки разобрать входящие байты как HTTP/1.x. Listener без ALPN сохраняет совместимость с обычным HTTP/1.x.
+Объявляйте только протоколы, которые действительно обрабатывает listener. HTTPS listener выбирает ALPN по установленным transports: `http/1.1` доступен всегда, `h2` включается только вместе с `localzet_http2`, а HTTP/3 поднимает отдельный UDP socket на том же номере порта при наличии `localzet_http3` и совместимой TLS-конфигурации. Не добавляйте `h2` в `alpn_protocols`, если расширение не загружено. HTTP/3 требует TLS 1.3 и ALPN `h3`; QUIC state обслуживается одним worker-ом на listener. Native endpoint ограничивает соединения, handshake, потоки, объём тел и заголовков, а также выходную очередь. Автоматическая миграция QUIC пути не поддерживается. Не открывайте закрытый ключ другим пользователям системы и задайте сетевые ACL для UDP-порта. Эти ограничения не заменяют edge-защиту, мониторинг или проверку приложения.
 
 По умолчанию session cookie не гарантирует production-политику: задайте `secure`, `httpOnly`, `sameSite`, lifetime и domain по модели приложения.
 

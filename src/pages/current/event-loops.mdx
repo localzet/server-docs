@@ -3,7 +3,7 @@ export const description = 'Как Localzet Server выбирает event loop, 
 
 # Событийный цикл и таймеры
 
-Каждый worker обслуживает сокеты и таймеры через реализацию `EventInterface`. Выбор backend-а выполняет `EventLoopFactory`; имена и требования перечислены в [матрице совместимости](/current/compatibility).
+Каждый worker обслуживает сокеты и таймеры через реализацию `EventInterface`. Выбор backend-а выполняет `EventLoopFactory`; порядок выбора и доступные backend-ы описаны ниже.
 
 На Unix автоматический выбор: `event`, затем `ev`, затем Revolt, иначе встроенный `Select`. На Windows используется `Windows`. `Swoole` и `Swow` выбираются только явно, чтобы автоматический режим не менял глобальную семантику I/O приложения. Посмотреть доступность можно так:
 

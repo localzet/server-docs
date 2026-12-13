@@ -1,80 +1,8 @@
-export const pageTitle = 'Принцип работы'
+export const pageTitle = 'Разработка и проверки'
+export const description = 'Инструкция Localzet Server перенесена в актуальное руководство.'
+export const canonicalPath = '/current/testing'
+export const robots = 'noindex,follow'
 
-# Принцип работы
-（Пример с простым сервером чата WebSocket）
+import {LegacyRedirect} from '@/components/LegacyRedirect'
 
-#### 1. Создание каталога проекта в любом месте
-Например, SimpleChat/
-Перейти в каталог и выполнить `composer require localzet/server`
-
-#### 2. Подключение `vendor/autoload.php` (создается после установки с помощью композера)
-Создать start.php и подключить `vendor/autoload.php`
-```php
-use localzet\Server;
-use localzet\Server\Connection\TcpConnection;
-require_once __DIR__ . '/vendor/autoload.php';
-```
-
-#### 3. Выбор протокола
-Здесь мы выбираем текстовый протокол (собственный протокол Localzet Server с форматом текст + переход на новую строку)
-
-(В настоящее время Localzet Server поддерживает протоколы HTTP, Websocket, текстовый протокол. Если нужно использовать другие протоколы, обратитесь к главе о протоколах для разработки собственного протокола)
-
-#### 4. Напишите входной запускающий скрипт по необходимости
-Приведенный ниже пример - это простой файл входа для чата.
-
-SimpleChat/start.php
-```php
-<?php
-use localzet\Server;
-use localzet\Server\Connection\TcpConnection;
-require_once __DIR__ . '/vendor/autoload.php';
-
-$global_uid = 0;
-
-// При подключении клиента назначается UID, сохраняется соединение и уведомляются все клиенты
-function handle_connection($connection)
-{
-    global $text_server, $global_uid;
-    // Назначаем UID для соединения
-    $connection->uid = ++$global_uid;
-}
-
-// При получении сообщения от клиента отправляется всем
-function handle_message(TcpConnection $connection, $data)
-{
-    global $text_server;
-    foreach($text_server->connections as $conn)
-    {
-        $conn->send("user[{$connection->uid}] said: $data");
-    }
-}
-
-// При отключении клиента отправляется всем клиентам
-function handle_close($connection)
-{
-    global $text_server;
-    foreach($text_server->connections as $conn)
-    {
-        $conn->send("user[{$connection->uid}] logout");
-    }
-}
-
-// Создаем Server для прослушивания интерфейса 2347 с текстовым протоколом
-$text_server = new Server("text://0.0.0.0:2347");
-
-// Запускать только 1 процесс, чтобы облегчить передачу данных между клиентами
-$text_server->count = 1;
-
-$text_server->onConnect = 'handle_connection';
-$text_server->onMessage = 'handle_message';
-$text_server->onClose = 'handle_close';
-
-Server::runAll();
-```
-
-#### 5. Тестирование
-С текстовым протоколом можно провести тестирование с помощью команды `telnet`
-```shell
-telnet 127.0.0.1 2347
-```
+<LegacyRedirect href="/current/testing" />
